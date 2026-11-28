@@ -12,6 +12,6 @@ Analysis and scrolling are also more efficient: JS/TS framework import checks no
 2. In desktop VS Code, run **Extensions: Install from VSIX…** and select the file.
 3. Run **Developer: Reload Window**, open a code file, then run **Bloom: Show Sidebar**.
 
-Requires VS Code 1.95 or newer. [Full installation guide](https://github.com/theokeist/bloom-highlighter/blob/main/INSTALL.md).
+Requires VS Code 1.95 or newer. [Full installation guide](https://github.com/the-keyst/bloom-highlighter/blob/main/INSTALL.md).
 
 Highlights remain lexical reading aids. Framework recognition is not project-wide semantic analysis, and Dangerous view provides review cues rather than security findings.

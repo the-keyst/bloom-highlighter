@@ -8,22 +8,21 @@
   <title>Bloom — See the shape of your code</title>
   <link rel="icon" href="media/icons/icon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="picture-controls.css">
+  <link rel="stylesheet" href="picture-controls.css?v=11">
 </head>
 <body>
   <header class="topbar wrap">
     <a class="brand" href="#top" aria-label="Bloom home"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span></a>
     <nav aria-label="Main navigation"><a href="#what">What</a><a href="#without">Without</a><a href="#with">With Bloom</a><a href="#languages">Languages</a></nav>
-    <div class="nav-links"><a class="nav-gitlab" href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a class="nav-github" href="https://github.com/theokeist/bloom-highlighter" target="_blank" rel="noreferrer">GitHub <span>↗</span></a></div>
+    <div class="nav-links"><a class="nav-gitlab" href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a class="nav-github" href="https://github.com/the-keyst/bloom-highlighter" target="_blank" rel="noreferrer">GitHub <span>↗</span></a></div>
   </header>
 
   <main id="top">
     <section class="hero wrap">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> CODE, WITH MORE CONTEXT <span class="version">v0.15.0</span></div>
         <h1>See the shape<br>of your <span>code.</span></h1>
         <p class="lede">Bloom gives your editor four ways to read the same code. Follow behavior, find interfaces, map structure, and spot risky operations.</p>
-        <div class="hero-actions"><a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a><a class="button secondary" href="https://github.com/theokeist/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a></div>
+        <div class="hero-actions"><a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a><a class="button secondary" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a></div>
         <div class="hero-meta"><span>✦ Works with VS Code 1.95+</span><span>⌘ 40+ language definitions</span></div>
       </div>
       <div class="hero-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div><svg class="bloom-mark-large" viewBox="0 0 256 256" role="img" aria-label="Bloom logo animation: two colored shapes meet and reveal a white center"><rect class="mark-part-large mark-purple-large" x="54" y="54" width="108" height="108" rx="32"/><rect class="mark-part-large mark-gold-large" x="94" y="94" width="108" height="108" rx="32"/><path class="mark-center" d="M94 94h36a32 32 0 0 1 32 32v36h-36a32 32 0 0 1-32-32Z"/></svg><div class="floating-tag"><span class="tag-dot"></span> Bloom comes together</div></div>
@@ -50,20 +49,17 @@
           <rect class="user-laptop-screen" x="579" y="62" width="42" height="30" rx="3"/>
           <path class="user-laptop-base" d="M574 97h52l-4 4h-44z"/>
         </svg>
-        <span>FOUR VIEWS <i>→</i> ONE TASK RUNNER</span>
-      </div>
-      <div class="task-slides" role="group" aria-label="Task runner walkthrough in three steps">
-        <div class="slide-sidebar"><div class="eyebrow">IN PRACTICE · JAVASCRIPT</div><h3>See the shape<br>of a task runner.</h3><p>Use the four views on a medium-sized code example. Move from its entry point, through the behavior, to the operation that needs review.</p><div class="slide-tabs" role="tablist" aria-label="Task runner walkthrough steps"><button class="slide-tab active" role="tab" aria-selected="true" data-slide="0"><span>01</span><span><b>Find the boundary</b><small>Interfaces + Structure</small></span></button><button class="slide-tab" role="tab" aria-selected="false" data-slide="1"><span>02</span><span><b>Follow the flow</b><small>Operational</small></span></button><button class="slide-tab" role="tab" aria-selected="false" data-slide="2"><span>03</span><span><b>Review the operation</b><small>Dangerous</small></span></button></div></div>
-        <div class="slide-stage" aria-live="polite"><div class="slide-count"><span id="slide-number">STEP 01</span><span>JAVASCRIPT · TASK-RUNNER.JS</span></div><h4 id="slide-title">Start with the entry point.</h4><p id="slide-copy">Structural cues show the import and function declaration. Interfaces brings the callable boundary into focus.</p><div class="slide-code" id="slide-code"><div><small>1</small><code><i>import</i> { execSync } from 'node:child_process';</code></div><div class="highlight-line"><small>2</small><code><i>function</i> <b>runTask</b>(command, confirmed) {</code></div><div><small>3</small><code>  if (!confirmed) return false;</code></div><div><small>4</small><code>  try {</code></div><div><small>5</small><code>    execSync(command, { stdio: 'inherit' });</code></div><div><small>6</small><code>    return true;</code></div><div><small>7</small><code>  } catch (error) {</code></div><div><small>8</small><code>    console.error(error);</code></div><div><small>9</small><code>    return false;</code></div><div><small>10</small><code>  }</code></div><div><small>11</small><code>}</code></div></div><div class="slide-controls"><button id="slide-prev" type="button" disabled>← Previous</button><div class="slide-dots" aria-label="Slide progress"><button class="active" data-slide="0" aria-label="Go to step 1"></button><button data-slide="1" aria-label="Go to step 2"></button><button data-slide="2" aria-label="Go to step 3"></button></div><button id="slide-next" type="button">Next step →</button></div><span class="slide-disclaimer">Dangerous highlights are lexical review cues, not security findings.</span></div>
+        <span>FOUR VIEWS <i>→</i> ONE WORKFLOW</span>
       </div>
     </section>
 
     <section class="section example-section" id="without"><div class="wrap">
-      <div class="section-heading"><div><div class="eyebrow">WITHOUT BLOOM</div><h2>Everything competes<br>for your attention.</h2></div><p>Follow a task from its queued state through confirmation and execution. The same realistic flow can be read by behavior, structure, boundaries, or operation risk.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">WITHOUT BLOOM</div><h2>Everything competes<br><span>for your attention.</span></h2></div><p>Follow a task from its queued state through confirmation and execution. The same realistic flow can be read by behavior, structure, boundaries, or operation risk.</p></div>
       <div class="compare" data-mode="plain">
-        <div class="compare-head" id="with"><div class="compare-controls"><div class="highlight-mode-buttons" role="group" aria-label="Choose one code view"><button class="highlight-mode active" data-view="plain" aria-pressed="true">Without Bloom</button><button class="highlight-mode view-structural" data-view="structural" aria-pressed="false">Structural</button><button class="highlight-mode view-interface" data-view="interface" aria-pressed="false">Interfaces</button><button class="highlight-mode view-operational" data-view="operational" aria-pressed="false">Operational</button><button class="highlight-mode view-dangerous" data-view="dangerous" aria-pressed="false">Dangerous</button></div><label class="compare-language-label" for="compare-language-select">Example language<select id="compare-language-select" aria-label="Choose comparison example language"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="go">Go</option><option value="rust">Rust</option><option value="lisp">Lisp</option><option value="solidity">Solidity</option></select></label></div><span class="compare-hint" aria-live="polite">All code has equal visual weight</span></div>
+        <div class="compare-head" id="with"><div class="compare-controls"><div class="highlight-mode-buttons" role="group" aria-label="Choose one code view"><button class="highlight-mode active" data-view="plain" aria-pressed="true">Without Bloom</button><button class="highlight-mode view-structural" data-view="structural" aria-pressed="false">Structural</button><button class="highlight-mode view-interface" data-view="interface" aria-pressed="false">Interfaces</button><button class="highlight-mode view-operational" data-view="operational" aria-pressed="false">Operational</button><button class="highlight-mode view-dangerous" data-view="dangerous" aria-pressed="false">Dangerous</button></div><label class="compare-language-label" for="compare-language-select">Example language<select id="compare-language-select" aria-label="Choose comparison example language"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="go">Go</option><option value="rust">Rust</option><option value="lisp">Lisp</option><option value="solidity">Solidity</option></select></label></div><div class="compare-presentation-meta"><span class="compare-hint" aria-live="polite">All code has equal visual weight</span>        <div class="compare-presentation-controls"><span class="compare-presentation-state" id="compare-presentation-state">Auto · 1.75 sec/view</span><button class="compare-presentation-toggle" id="compare-presentation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic view presentation">Pause</button></div></div></div>
         <div class="editor">
           <div class="editor-bar"><span class="traffic"><i></i><i></i><i></i></span><span id="compare-file">task_runner.py</span><span class="editor-lang" id="compare-language">PYTHON · 32 LINES</span></div>
+          <div class="comparison-code-frame" id="comparison-code-frame">
           <div class="editor-code" id="comparison-code" aria-label="Python task queue example with four Bloom highlight types">
             <div class="focus-structural"><small>1</small><code><span class="kw">import</span> logging</code></div>
             <div class="focus-structural"><small>2</small><code><span class="kw">import</span> subprocess</code></div>
@@ -98,41 +94,153 @@
             <div class="focus-return"><small>31</small><code>            <span class="kw">return</span> <span class="literal">True</span></code></div>
             <div class="focus-return"><small>32</small><code>        <span class="kw">return</span> <span class="literal">False</span></code></div>
           </div>
+          <div class="compare-expand-gradient" aria-hidden="true"></div>
+          <button class="compare-expand-button" id="compare-expand-button" type="button" aria-expanded="false" aria-label="Show all code lines" hidden>+</button>
+          </div>
         </div>
-        <div class="compare-foot"><span class="signal-dot"></span><span id="compare-caption">Without Bloom, syntax colors are present but behavior cues are not grouped by reading task.</span><span class="risk-disclaimer">Dangerous highlights are review cues, not security findings.</span><a id="compare-source" href="assets/examples/task_runner.py">Explore this example ↗</a></div>
       </div>
     </div></section>
 
-    <section class="section wrap sample-section" id="examples"><div class="section-heading"><div><div class="eyebrow">REAL LANGUAGE + FRAMEWORK EXAMPLES</div><h2>Use Bloom where<br><span>you already code.</span></h2></div><a class="text-link" href="samples/README.md">Browse all examples ↗</a></div><div class="example-pickers">
+    <section class="section extension-showcase-section" aria-labelledby="extension-showcase-title">
+      <div class="wrap">
+      <div class="section-heading">
+        <div><h2 id="extension-showcase-title">Bloom, <span>right where you read code.</span></h2></div>
+        <div class="extension-showcase-copy">
+          <div class="eyebrow">REAL LANGUAGE + FRAMEWORK EXAMPLES</div>
+          <p>Choose a view in the Bloom sidebar. Your code stays in place while Bloom shifts focus to the cues that matter for the task.</p>
+        </div>
+      </div>
+      <figure class="extension-ui" aria-labelledby="extension-ui-caption">
+        <div class="extension-titlebar">
+          <div class="extension-titlebar-menu" aria-hidden="true">
+            <span class="extension-app-icon">&lt;&gt;</span><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
+          </div>
+          <div class="extension-command-center"><span aria-hidden="true">⌕</span> Bloom Highlighter <span aria-hidden="true">⌄</span></div>
+          <div class="extension-window-controls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+        </div>
+        <div class="extension-workbench">
+          <div class="extension-activitybar" aria-hidden="true">
+            <span>▤</span><span>⌕</span><span class="active"><img src="media/icons/bloom.svg" alt=""></span><span>⌘</span>
+          </div>
+          <div class="extension-editor">
+            <div class="extension-editor-tab"><span>task_queue.py</span><span>PYTHON</span></div>
+            <div class="extension-code" aria-label="Python task queue code with Operational view highlights">
+              <div><small>1</small><code><span class="extension-structural">@dataclass</span></code></div>
+              <div><small>2</small><code><span class="extension-structural">class</span> Task:</code></div>
+              <div><small>3</small><code>    command: str</code></div>
+              <div><small>4</small><code>    done: bool = False</code></div>
+              <div><small>5</small><code>    attempts: int = 0</code></div>
+              <div><small>6</small><code></code></div>
+              <div><small>7</small><code><span class="extension-structural">@dataclass</span></code></div>
+              <div><small>8</small><code><span class="extension-structural">class</span> TaskQueue:</code></div>
+              <div><small>9</small><code>    tasks: list[Task] = field(default_factory=list)</code></div>
+              <div><small>10</small><code></code></div>
+              <div><small>11</small><code>    <span class="extension-interface">def run_next</span>(self, confirmed: bool = False):</code></div>
+              <div><small>12</small><code>        for task in self.tasks:</code></div>
+              <div class="extension-code-focus"><small>13</small><code>            <span class="extension-flow">if task.done:</span></code></div>
+              <div><small>14</small><code>                continue</code></div>
+              <div class="extension-code-focus"><small>15</small><code>            <span class="extension-flow">if not confirmed:</span></code></div>
+              <div class="extension-code-focus"><small>16</small><code>                <span class="extension-flow">return False</span></code></div>
+              <div class="extension-code-focus"><small>17</small><code>            task.attempts += 1</code></div>
+              <div><small>18</small><code>            result = subprocess.run(task.command, shell=True, capture_output=True)</code></div>
+              <div><small>19</small><code>            if result.returncode:</code></div>
+              <div><small>20</small><code>                return False</code></div>
+              <div class="extension-code-focus"><small>21</small><code>            task.done = True</code></div>
+              <div class="extension-code-focus"><small>22</small><code>            return True</code></div>
+            </div>
+          </div>
+          <aside class="extension-sidebar" aria-label="Bloom Code Views sidebar">
+            <div class="extension-sidebar-title"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span><small>CODE VIEWS</small><span class="extension-sidebar-menu" aria-hidden="true">···</span></div>
+            <h3>Highlight view</h3>
+            <div class="extension-view-list">
+              <div class="extension-view active"><strong>Operational</strong><small>Decisions, flow and writes</small></div>
+              <div class="extension-view"><strong>Interfaces</strong><small>Calls and composition</small></div>
+              <div class="extension-view"><strong>Structural</strong><small>Declarations and scopes</small></div>
+              <div class="extension-view"><strong>Dangerous</strong><small>Potentially risky operations</small></div>
+            </div>
+            <div class="extension-language-status"><strong>Python</strong><span>Dedicated patterns</span><small><i></i> Highlighting on</small></div>
+            <h3 class="extension-adjustments-title">Adjustments</h3>
+            <div class="extension-settings">
+              <div class="extension-setting"><span>This language</span><strong>On</strong></div>
+              <div class="extension-setting"><span>Highlighting</span><strong>On</strong></div>
+              <div class="extension-setting"><span>Dimming</span><strong>65%</strong></div>
+              <div class="extension-setting"><span>Timing</span><strong>Instant</strong></div>
+              <div class="extension-setting"><span>Framework cues</span><strong>On</strong></div>
+              <div class="extension-setting"><span>Strong danger focus</span><strong>On</strong></div>
+            </div>
+          </aside>
+        </div>
+        <figcaption id="extension-ui-caption">Interface illustration: Bloom’s sidebar beside a Python editor with Operational view active.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="section sample-section" id="examples">
+      <div class="wrap">
+        <div class="examples-layout">
+          <div class="section-heading examples-heading">
+            <div>
+              <h2>Use Bloom where<br><span>you already code.</span></h2>
+            </div>
+            <a class="text-link" href="samples/README.md">Browse all examples ↗</a>
+          </div>
+          <div class="example-pickers">
         <section class="example-picker-card" aria-labelledby="framework-picker-title">
           <div class="eyebrow">FRAMEWORKS · 12 EXAMPLES</div>
           <h3 id="framework-picker-title">Pick a framework.</h3>
-          <p>Choose a framework to reveal its complete Bloom-highlighted code picture.</p>
+          <p>Select a framework to open its Bloom-highlighted code picture full screen.</p>
           <div class="framework-options" id="framework-options" role="listbox" aria-label="Framework examples"></div>
-          <button class="open-example-button" id="open-framework-example" type="button" hidden disabled>Open example</button>
         </section>
         <section class="example-picker-card" aria-labelledby="language-picker-title">
           <div class="eyebrow">LANGUAGES · 41 EXAMPLES</div>
           <h3 id="language-picker-title">Pick a language.</h3>
-          <p>Browse the chips or search the complete language set.</p>
+          <p>Select a language to open its code picture full screen, or search the complete list.</p>
           <label class="language-chip-search" for="language-search">Find a language</label>
           <input id="language-search" type="search" placeholder="Search languages…" autocomplete="off">
           <div class="language-options" id="language-options" role="listbox" aria-label="Language examples"></div>
-          <button class="open-example-button" id="open-language-example" type="button" hidden disabled>Open example</button>
         </section>
-      </div>
-      <div class="example-showcase-card" id="example-preview" hidden>
+          </div>
+        </div>
+        <div class="example-showcase-card" id="example-preview" hidden>
         <div class="example-preview-heading"><div class="eyebrow">SELECTED CODE EXAMPLE</div><span id="example-preview-title"></span></div>
         <div class="sample-image"><img id="example-image" alt=""><a class="selected-source" id="selected-source" href="#">Open complete source</a></div>
+        </div>
       </div>
-      <section class="whats-next" aria-labelledby="ide-support-title">
+    </section>
+
+    <section class="install-section" id="install">
+      <div class="wrap install-inner">
+        <div>
+          <h2>Give your code<br><span>a clearer view.</span></h2>
+          <p>Install Bloom in a click, download the VSIX, or support continued development.</p>
+          <div class="install-links">
+            <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a>
+            <a class="button light" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a>
+            <a class="button support" href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon <span>♥</span></a>
+          </div>
+          <small class="install-note">Requires desktop VS Code 1.95 or newer. In VS Code, choose “Extensions: Install from VSIX…” to install a downloaded file.</small>
+        </div>
+        <div class="install-widget">
+          <div class="widget-head">
+            <img src="media/icons/icon.png" alt="">
+            <div><b>Bloom Syntax Highlighter</b><span>theokeist-hcode-org</span></div>
+            <span class="widget-version">0.15.0</span>
+          </div>
+          <p>Four focused code views for reading and reviewing code in VS Code.</p>
+          <div class="widget-stats"><span>✦ 4 code views</span><span>⌘ 40+ languages</span></div>
+          <a href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">View extension ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section whats-next" aria-labelledby="ide-support-title">
+      <div class="wrap whats-next-inner">
         <div class="ide-heading">
           <div class="next-intro">
             <div class="eyebrow">IDE SUPPORT · THE ROAD AHEAD</div>
-            <h3 id="ide-support-title">Your editor.<br>Four clearer views.</h3>
+            <h3 id="ide-support-title">Your editor.<br><span>Four clearer views.</span></h3>
             <p>Bloom starts in VS Code, with work underway to bring the same focused reading modes to more tools.</p>
           </div>
-          <div class="ide-roadmap-note"><span class="roadmap-spark"></span><span><b>One extension is ready.</b><small>Three editor ports are in progress.</small></span></div>
           <figure class="ide-postcard-art" aria-hidden="true">
             <svg viewBox="0 0 440 270" role="presentation" focusable="false">
               <defs><linearGradient id="deskGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#7452a6" stop-opacity=".55"/><stop offset="1" stop-color="#26203b" stop-opacity=".2"/></linearGradient><linearGradient id="screenGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#372953"/><stop offset="1" stop-color="#171321"/></linearGradient><linearGradient id="shirtGlow" x1="0" x2="1"><stop stop-color="#d8a6fa"/><stop offset="1" stop-color="#8664c0"/></linearGradient></defs>
@@ -152,7 +260,6 @@
           <article class="ide-feature ide-available">
             <div class="ide-feature-top"><span class="ide-brand-mark vscode-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-13 4 2 2-2 2m5 0h4"/></svg></span><span class="ide-status-pill">AVAILABLE NOW</span></div>
             <div class="ide-feature-copy"><div><h4>Visual Studio Code</h4><p>Install Bloom and use all four code views today.</p></div><a class="ide-action" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Get Bloom <span aria-hidden="true">↗</span></a></div>
-            <div class="ide-view-tags" aria-label="Included code views"><span>Operational</span><span>Interfaces</span><span>Structural</span><span>Dangerous</span></div>
           </article>
           <div class="ide-roadmap-grid">
             <article class="ide-option roadmap-building"><div class="ide-option-head"><img class="ide-brand-mark idea-mark" src="assets/intellijidea.svg" alt="" aria-hidden="true"><span class="ide-status-pill status-building"><i></i> IN PROGRESS</span></div><div class="ide-option-copy"><strong>IntelliJ IDEA</strong><span class="ide-status">JetBrains editor support</span></div><button class="ide-action" type="button" disabled aria-label="IntelliJ IDEA support is in progress">In progress</button></article>
@@ -161,13 +268,12 @@
             <article class="ide-option roadmap-more"><div class="ide-option-head"><span class="ide-brand-mark more-mark" aria-hidden="true">+</span><span class="ide-status-pill status-planned">ON THE RADAR</span></div><div class="ide-option-copy"><strong>More editors</strong><span class="ide-status">The list keeps growing.</span></div><span class="ide-action ide-action-static">Coming next</span></article>
           </div>
         </div>
+      </div>
       </section>
-    </section>
 
-    <section class="install-section" id="install"><div class="wrap install-inner"><div><div class="eyebrow">GET BLOOM · VERSION 0.15.0</div><h2>Give your code<br>a clearer view.</h2><p>Install Bloom in a click, download the VSIX, or support continued development.</p><div class="install-links"><a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a><a class="button light" href="https://github.com/theokeist/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a><a class="button support" href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon <span>♥</span></a></div><small class="install-note">Requires desktop VS Code 1.95 or newer. In VS Code, choose “Extensions: Install from VSIX…” to install a downloaded file.</small></div><div class="install-widget"><div class="widget-head"><img src="media/icons/icon.png" alt=""><div><b>Bloom Syntax Highlighter</b><span>theokeist-hcode-org</span></div><span class="widget-version">0.15.0</span></div><p>Four focused code views for reading and reviewing code in VS Code.</p><div class="widget-stats"><span>✦ 4 code views</span><span>⌘ 40+ languages</span></div><a href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">View extension ↗</a></div></div></section>
   </main>
 
-  <footer class="footer wrap"><a class="brand" href="#top"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span></a><span>Make code easier to read.</span><div><a href="https://github.com/theokeist/bloom-highlighter" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon ↗</a><a href="https://github.com/theokeist/bloom-highlighter/blob/main/LICENSE">MIT License</a></div><small>© 2026 Bloom Highlighter · v0.15.0</small></footer>
+  <footer class="footer wrap"><a class="brand" href="#top"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span></a><span>Make code easier to read.</span><div><a href="https://github.com/the-keyst/bloom-highlighter" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon ↗</a><a href="https://github.com/the-keyst/bloom-highlighter/blob/main/LICENSE">MIT License</a></div><small>© 2026 Bloom Highlighter · v0.15.0</small></footer>
   <script src="examples-data.js"></script>
   <script src="site.js"></script>
 </body>

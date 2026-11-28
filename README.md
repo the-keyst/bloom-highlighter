@@ -1,6 +1,6 @@
 # Bloom Syntax Highlighter
 
-[Build status](https://github.com/theokeist/bloom-highlighter/actions/workflows/ci.yml)
+[Build status](https://github.com/the-keyst/bloom-highlighter/actions/workflows/ci.yml)
 
 ![Bloom Highlighter: Clearer code. Easier reading.](media/branding/bloom-gold-purple-banner.png)
 
@@ -13,7 +13,7 @@ Make code easier to read. Bloom brings flow, functions and structure into focus 
 - People who find additional visual cues helpful for focus and navigation.
 
 <!-- install-links:start -->
-[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter) · [Open in VS Code](vscode:extension/theokeist-hcode-org.bloom-highlighter) · [Releases](https://github.com/theokeist/bloom-highlighter/releases) · [Installation guide](INSTALL.md)
+[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter) · [Open in VS Code](vscode:extension/theokeist-hcode-org.bloom-highlighter) · [Releases](https://github.com/the-keyst/bloom-highlighter/releases) · [Installation guide](INSTALL.md)
 
 Marketplace links activate after the listing is published.
 <!-- install-links:end -->

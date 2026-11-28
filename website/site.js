@@ -1,19 +1,22 @@
 const compare = document.querySelector('.compare');
-const caption = document.querySelector('#compare-caption');
 const hint = document.querySelector('.compare-hint');
 const highlightButtons = [...document.querySelectorAll('.highlight-mode')];
+const viewCards = [...document.querySelectorAll('.view-card')];
 const viewNames = { structural: 'Structural', interface: 'Interfaces', operational: 'Operational', dangerous: 'Dangerous' };
 
 highlightButtons.forEach(button => button.addEventListener('click', () => updateComparisonView(button.dataset.view)));
 const compareLanguageSelect = document.querySelector('#compare-language-select');
 const compareCode = document.querySelector('#comparison-code');
+const compareCodeFrame = document.querySelector('#comparison-code-frame');
+const compareExpandButton = document.querySelector('#compare-expand-button');
+const comparisonLineLimit = 32;
 const compareExamples = {
-  python: { language: 'PYTHON', file: 'task_runner.py', source: 'assets/examples/task_runner.py' },
-  javascript: { language: 'JAVASCRIPT', file: 'stress_test.js', source: 'assets/examples/stress_test.js' },
-  go: { language: 'GO', file: 'task_queue.go', source: 'assets/examples/task_queue.go' },
-  rust: { language: 'RUST', file: 'task_queue.rs', source: 'assets/examples/task_queue.rs' },
-  lisp: { language: 'LISP', file: 'task_queue.lisp', source: 'assets/examples/task_queue.lisp' },
-  solidity: { language: 'SOLIDITY', file: 'TaskQueue.sol', source: 'assets/examples/TaskQueue.sol' }
+  python: { language: 'PYTHON', file: 'task_runner.py' },
+  javascript: { language: 'JAVASCRIPT', file: 'stress_test.js' },
+  go: { language: 'GO', file: 'task_queue.go' },
+  rust: { language: 'RUST', file: 'task_queue.rs' },
+  lisp: { language: 'LISP', file: 'task_queue.lisp' },
+  solidity: { language: 'SOLIDITY', file: 'TaskQueue.sol' }
 };
 
 const viewCategories = {
@@ -203,21 +206,46 @@ function updateComparisonView(view) {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
+  const selectedCardClass = view === 'interface' ? 'interfaces' : view;
+  viewCards.forEach(card => {
+    const selected = view !== 'plain' && card.classList.contains(selectedCardClass);
+    card.classList.toggle('is-selected', selected);
+    if (selected) card.setAttribute('aria-current', 'true');
+    else card.removeAttribute('aria-current');
+  });
   if (view === 'plain') {
-    caption.textContent = 'Without Bloom, your editor’s syntax highlighting stays as usual.';
     hint.textContent = 'All code has equal visual weight';
   } else if (matchingTokens.length === 0) {
-    caption.textContent = `This ${compareExamples[compareLanguageSelect.value].language} example has no ${viewNames[view].toLowerCase()} cue to highlight.`;
     hint.textContent = `No ${viewNames[view].toLowerCase()} cues in this example`;
   } else {
-    caption.textContent = `${viewNames[view]} view applies Bloom’s language-specific categories to the matching code tokens.`;
     hint.textContent = `${viewNames[view]} highlights`;
   }
 }
 
+function setComparisonExpanded(expanded, totalLines) {
+  const hasMoreLines = totalLines > comparisonLineLimit;
+  const isExpanded = expanded && hasMoreLines;
+  compareCodeFrame.classList.toggle('is-collapsed', hasMoreLines && !isExpanded);
+  compareCodeFrame.classList.toggle('is-expanded', isExpanded);
+  compareCode.querySelectorAll('.comparison-extra-line').forEach(line => {
+    line.classList.toggle('is-collapsed', !isExpanded);
+  });
+  compareExpandButton.hidden = !hasMoreLines;
+  compareExpandButton.setAttribute('aria-expanded', String(isExpanded));
+  compareExpandButton.setAttribute(
+    'aria-label',
+    isExpanded ? `Show only the first ${comparisonLineLimit} lines` : `Show all ${totalLines} code lines`
+  );
+  compareExpandButton.textContent = isExpanded ? '−' : '+';
+}
+
+compareExpandButton.addEventListener('click', () => {
+  const isExpanded = compareExpandButton.getAttribute('aria-expanded') === 'true';
+  setComparisonExpanded(!isExpanded, Number(compareCode.dataset.lineCount));
+});
+
 const compareFile = document.querySelector('#compare-file');
 const compareLanguageLabel = document.querySelector('#compare-language');
-const compareSource = document.querySelector('#compare-source');
 function findBloomRanges(maskedSource, language) {
   const schema = window.BLOOM_EXAMPLE_SCHEMAS?.[language] ?? {};
   const ranges = [];
@@ -283,6 +311,7 @@ function renderComparisonExample(language) {
   compareCode.replaceChildren();
   sourceLines.forEach((text, index) => {
     const row = document.createElement('div');
+    if (index >= comparisonLineLimit) row.classList.add('comparison-extra-line', 'is-collapsed');
     const number = document.createElement('small');
     number.textContent = String(index + 1);
     const code = document.createElement('code');
@@ -295,57 +324,90 @@ function renderComparisonExample(language) {
   });
   const bloomRanges = findBloomRanges(maskedLines.join('\n'), language);
   codeRows.forEach(({ code, text, start }) => applyBloomRangesToLine(code, text, start, bloomRanges));
+  compareCode.dataset.lineCount = String(sourceLines.length);
+  setComparisonExpanded(false, sourceLines.length);
   compareFile.textContent = example.file;
   compareLanguageLabel.textContent = `${example.language} · ${sourceLines.length} LINES`;
-  compareSource.href = example.source;
-  compareSource.textContent = `Explore ${example.language.toLowerCase()} example ↗`;
   compareCode.setAttribute('aria-label', `${example.language} task example with separate structural, interface, operational, and dangerous highlights`);
   updateComparisonView(compare.dataset.view || 'plain');
 }
 compareLanguageSelect.addEventListener('change', () => renderComparisonExample(compareLanguageSelect.value));
 renderComparisonExample(compareLanguageSelect.value);
 
-const slideContent = [
-  {
-    title: 'Start with the entry point.',
-    copy: 'Structural cues show the import and function declaration. Interfaces brings the callable boundary into focus.',
-    highlight: 1,
-    focus: 'INTERFACES + STRUCTURAL'
-  },
-  {
-    title: 'Trace the decision first.',
-    copy: 'Operational view draws your eye to the confirmation guard and early return before execution continues.',
-    highlight: 2,
-    focus: 'OPERATIONAL'
-  },
-  {
-    title: 'Review the operation.',
-    copy: 'Dangerous marks execSync as a cue to inspect the command source and context. It does not determine whether the call is unsafe.',
-    highlight: 3,
-    focus: 'DANGEROUS · REVIEW CUE'
-  }
-];
+const presentationToggle = document.querySelector('#compare-presentation-toggle');
+const presentationState = document.querySelector('#compare-presentation-state');
+const presentationViews = highlightButtons.map(button => button.dataset.view);
+const presentationInterval = 1750;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let presentationManuallyPaused = prefersReducedMotion;
+let presentationPointerPaused = false;
+let presentationFocusPaused = false;
+let presentationVisible = !('IntersectionObserver' in window);
+let presentationTimer;
 
-let currentSlide = 0;
-const slideButtons = [...document.querySelectorAll('.slide-tab, .slide-dots button')];
-function showSlide(index) {
-  currentSlide = Math.max(0, Math.min(slideContent.length - 1, index));
-  const slide = slideContent[currentSlide];
-  document.querySelector('#slide-number').textContent = `STEP 0${currentSlide + 1} · ${slide.focus}`;
-  document.querySelector('#slide-title').textContent = slide.title;
-  document.querySelector('#slide-copy').textContent = slide.copy;
-  document.querySelectorAll('#slide-code > div').forEach((line, lineIndex) => line.classList.toggle('highlight-line', lineIndex === slide.highlight));
-  slideButtons.forEach(button => {
-    const active = Number(button.dataset.slide) === currentSlide;
-    button.classList.toggle('active', active);
-    if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', String(active));
-  });
-  document.querySelector('#slide-prev').disabled = currentSlide === 0;
-  document.querySelector('#slide-next').disabled = currentSlide === slideContent.length - 1;
+function syncPresentation() {
+  const temporarilyPaused = presentationPointerPaused || presentationFocusPaused;
+  window.clearInterval(presentationTimer);
+  presentationTimer = undefined;
+
+  if (!presentationManuallyPaused && !temporarilyPaused && presentationVisible) {
+    presentationTimer = window.setInterval(() => {
+      const currentIndex = presentationViews.indexOf(compare.dataset.view || 'plain');
+      updateComparisonView(presentationViews[(currentIndex + 1) % presentationViews.length]);
+    }, presentationInterval);
+  }
+
+  presentationToggle.textContent = presentationManuallyPaused ? 'Play' : 'Pause';
+  presentationToggle.setAttribute('aria-pressed', String(presentationManuallyPaused));
+  presentationToggle.setAttribute(
+    'aria-label',
+    presentationManuallyPaused ? 'Play automatic view presentation' : 'Pause automatic view presentation'
+  );
+  presentationState.textContent = presentationManuallyPaused
+    ? 'Presentation paused'
+    : temporarilyPaused
+      ? 'Paused while you interact'
+      : presentationVisible
+        ? 'Auto · 1.75 sec/view'
+        : 'Starts when visible';
+  hint.setAttribute('aria-live', presentationManuallyPaused || temporarilyPaused || !presentationVisible ? 'polite' : 'off');
 }
-slideButtons.forEach(button => button.addEventListener('click', () => showSlide(Number(button.dataset.slide))));
-document.querySelector('#slide-prev').addEventListener('click', () => showSlide(currentSlide - 1));
-document.querySelector('#slide-next').addEventListener('click', () => showSlide(currentSlide + 1));
+
+presentationToggle.addEventListener('click', () => {
+  presentationManuallyPaused = !presentationManuallyPaused;
+  if (!presentationManuallyPaused) {
+    presentationPointerPaused = false;
+    presentationFocusPaused = false;
+  }
+  syncPresentation();
+});
+
+compare.addEventListener('pointerenter', () => {
+  presentationPointerPaused = true;
+  syncPresentation();
+});
+compare.addEventListener('pointerleave', () => {
+  presentationPointerPaused = false;
+  syncPresentation();
+});
+compare.addEventListener('focusin', () => {
+  presentationFocusPaused = true;
+  syncPresentation();
+});
+compare.addEventListener('focusout', event => {
+  if (!compare.contains(event.relatedTarget)) {
+    presentationFocusPaused = false;
+    syncPresentation();
+  }
+});
+if ('IntersectionObserver' in window) {
+  const presentationObserver = new IntersectionObserver(([entry]) => {
+    presentationVisible = entry.isIntersecting;
+    syncPresentation();
+  }, { threshold: 0.1 });
+  presentationObserver.observe(compare);
+}
+syncPresentation();
 
 const exampleSets = {
   frameworks: {
@@ -391,9 +453,12 @@ document.body.append(pictureDialog);
 const pictureDialogTitle = pictureDialog.querySelector('.picture-dialog-title');
 const pictureDialogImage = pictureDialog.querySelector('img');
 function openPicture(image, title) {
+  showPictureDialog(image.currentSrc || image.src, image.alt, title);
+}
+function showPictureDialog(source, alt, title) {
   pictureDialogTitle.textContent = title;
-  pictureDialogImage.src = image.currentSrc || image.src;
-  pictureDialogImage.alt = image.alt;
+  pictureDialogImage.src = source;
+  pictureDialogImage.alt = alt;
   pictureDialog.showModal();
 }
 function addPictureExpandButton(image, title) {
@@ -417,8 +482,6 @@ const pictureTitle = addPictureExpandButton(exampleImage, 'React complete code s
 const pictureToolbar = pictureTitle.parentElement;
 const examplePreview = document.querySelector('#example-preview');
 const previewTitle = document.querySelector('#example-preview-title');
-const openFrameworkButton = document.querySelector('#open-framework-example');
-const openLanguageButton = document.querySelector('#open-language-example');
 exampleImage.hidden = true;
 pictureToolbar.hidden = true;
 selectedSource.hidden = true;
@@ -437,6 +500,7 @@ function openExample(image, alt, title, source) {
   pictureToolbar.hidden = false;
   selectedSource.hidden = false;
   examplePreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  showPictureDialog(image, alt, `${title} complete code sample`);
 }
 document.querySelectorAll('.views-shot img').forEach(image => {
   addPictureExpandButton(image, image.alt || 'Code picture');
@@ -512,14 +576,12 @@ function frameworkArtwork(name, slug) {
 }
 function selectLanguage(slug) {
   selectedLanguage = slug;
-  hideExamplePicture();
-  openLanguageButton.hidden = false;
-  openLanguageButton.disabled = false;
   languageOptions.querySelectorAll('button').forEach(button => {
     const active = button.dataset.slug === slug;
     button.classList.toggle('active', active);
     button.setAttribute('aria-selected', String(active));
   });
+  openSelectedLanguage();
 }
 function renderLanguages(filter = '') {
   const matches = languageDefinitions.filter(([name]) => name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -529,8 +591,6 @@ function renderLanguages(filter = '') {
   languageOptions.querySelectorAll('button').forEach(button => button.addEventListener('click', () => selectLanguage(button.dataset.slug)));
   if (selectedLanguage && !matches.some(([, slug]) => slug === selectedLanguage)) {
     selectedLanguage = null;
-    openLanguageButton.hidden = true;
-    openLanguageButton.disabled = true;
     hideExamplePicture();
   }
 }
@@ -541,14 +601,12 @@ function renderFrameworks() {
 }
 function selectFramework(slug) {
   selectedFramework = slug;
-  hideExamplePicture();
-  openFrameworkButton.hidden = false;
-  openFrameworkButton.disabled = false;
   frameworkOptions.querySelectorAll('button').forEach(button => {
     const active = button.dataset.framework === slug;
     button.classList.toggle('active', active);
     button.setAttribute('aria-selected', String(active));
   });
+  openSelectedFramework();
 }
 function openSelectedFramework() {
   const [, name, , href, slug] = exampleSets.frameworks.examples.find(entry => entry[4] === selectedFramework);
@@ -563,5 +621,3 @@ function openSelectedLanguage() {
 renderFrameworks();
 renderLanguages();
 languageSearch.addEventListener('input', () => renderLanguages(languageSearch.value));
-openFrameworkButton.addEventListener('click', openSelectedFramework);
-openLanguageButton.addEventListener('click', openSelectedLanguage);

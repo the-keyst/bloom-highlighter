@@ -5,7 +5,7 @@
   "version": "0.15.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/theokeist/bloom-highlighter.git"
+    "url": "https://github.com/the-keyst/bloom-highlighter.git"
   },
   "engines": {
     "vscode": "^1.95.0"
@@ -392,9 +392,9 @@
     "colors",
     "productivity"
   ],
-  "homepage": "https://github.com/theokeist/bloom-highlighter#readme",
+  "homepage": "https://github.com/the-keyst/bloom-highlighter#readme",
   "bugs": {
-    "url": "https://github.com/theokeist/bloom-highlighter/issues"
+    "url": "https://github.com/the-keyst/bloom-highlighter/issues"
   },
   "publisher": "theokeist-hcode-org"
 }
