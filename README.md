@@ -27,7 +27,7 @@ Instead of static colors for every token, Bloom lets you switch between four foc
 | **Structural** | Scan architecture | [Vue counter](samples/frameworks/Counter.vue) | [Java task queue](samples/languages/TaskQueue.java) | Imports, classes, declarations, and stable values. |
 | **Dangerous** | Audit risky operations | [Flutter counter](samples/frameworks/Counter.dart) | [Python task queue](samples/languages/task_queue.py) | Lexical review cues for process execution (e.g., `subprocess.run`), file deletion, and dynamic evaluation. |
 
-![Indented JavaScript and Python task runner examples showing Operational, Interfaces, Structural and Dangerous highlighting](media/store/bloom-javascript-views.svg)
+![One Dart example. Four ways to read it: Operational, Interfaces, Structural and Dangerous highlighting](media/store/bloom-views.png)
 
 ### Who It's For
 * **Developers onboarding or reviewing PRs:** Quickly trace state changes or API surfaces in large, unfamiliar files.
