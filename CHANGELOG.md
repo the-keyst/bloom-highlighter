@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.16.4] - 2026-11-29
+### Added
+- Local, case-guided target ranking that combines language/framework constructs with Bloom category cues and explains each recommendation.
+- Saved regression examples for all 48 supported language IDs and four guide cases; this measures fixture coverage, not universal recognition accuracy.
+
+### Improved
+- Organized the offline target engine and its guide-case model data under `src/ai` for future extension. No source code is sent to an AI service.
+
+## [0.16.3] - 2026-11-29
+### Packaging
+- Updated the release version. CI validation packages continue to receive unique, incrementing build metadata.
+
+## [0.16.1] - 2026-11-29
+### Added
+- Built-in Bloom Balanced and Ocean Glass palettes, plus globally saved named color themes that apply complete dark/light palettes per language.
+- A collapsed Adjustments dropdown groups color themes and other settings; manual category color overrides remain editable.
+- Case-guided reading recommends and navigates to code portions relevant to debugging, request tracing, side-effect review or component understanding.
+
+### Improved
+- The sidebar's Create profile button is disabled until a supported code file is open.
+- Updated the default category palette and recolored tinted decoration accents to keep category styles coordinated.
+
+### Documentation
+- Added a dedicated guide to creating, customizing, applying and managing study profiles and language recipes.
+
+## [0.16.0] - 2026-11-29
+### Added
+- Composable, named study profiles that combine existing categories and remember the active selection per workspace.
+- Language-aware starting recipes for control flow, types and contracts, side effects, and program structure.
+- Icon-guided sidebar controls with visible text labels for views, recipes, profiles and categories.
+
+### Improved
+- Refined language syntax cues across C, C++, C#, Dart, Go, Haskell, Java, Ruby, Rust, Scala, Solidity, SQL and TypeScript.
+- Reduced redundant analysis work and strengthened handling of invalid or empty schema reloads.
+- Updated Bloom artwork and made the promotional site more resilient on mobile screens.
+
+### Fixed
+- Package builds now reject zero or invalid build numbers and attempts.
+- Reordered the website's comparison controls to match Bloom's view sequence.
+
 ## [0.15.0] - 2026-11-02
 ### Added
 - Shared language-independent constructs for declarations, calls, flow, mutations, components, routes, handlers, validation, authorization and server/client boundaries.

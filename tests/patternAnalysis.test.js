@@ -47,3 +47,8 @@ test('optional enrichment distinguishes derived values from lifecycle effects', 
     assert.ok(spans('guards').includes('useEffect'));
     assert.equal(spans('guards').includes('useMemo'), false);
 });
+test('category match spans are reused by rendering and guided reading for unchanged analysis', () => {
+    const analysis = analyzeCode('if (ready) return;', 'dart');
+    const schema = UniversalLoader.getSchema('dart');
+    assert.strictEqual(categorySpans(analysis, schema, 'guards'), categorySpans(analysis, schema, 'guards'));
+});

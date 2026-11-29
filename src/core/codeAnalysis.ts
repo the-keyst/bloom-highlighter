@@ -56,7 +56,7 @@ for (const [module, groups] of Object.entries(apiGroups)) {
 function apiKey(module: string, name: string): OperationalKey | undefined { return apiLookup.get(module)?.get(name); }
 
 /** Parse JS/TS with the compiler so regex literals, JSX text and strings stay out of code matching. */
-export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelte', fileName = ''): CodeAnalysis {
+export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelte', fileName = '', includeFrameworks = true): CodeAnalysis {
     const result = emptyAnalysis(text);
     const chars = text.split(''); // UTF-16 offsets, matching VS Code and compiler offsets.
     const file = ts.createSourceFile(jsx ? 'bloom.tsx' : 'bloom.ts', text, ts.ScriptTarget.Latest, true,
@@ -77,21 +77,23 @@ export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelt
         if (text.startsWith(word, start)) addConstruct(result, kind, start, start + word.length, 'language', 'javascript-typescript');
     };
     const imports = new Map<string, FrameworkBinding>();
-    for (const statement of file.statements) {
-        if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
-        const module = statement.moduleSpecifier.text;
-        if (!apiGroups[module]) continue;
-        const family = module.split('/')[0];
-        if (!result.frameworks.includes(family)) result.frameworks.push(family);
-        const clause = statement.importClause;
-        if (clause?.isTypeOnly) continue;
-        if (clause?.name) imports.set(clause.name.text, { module });
-        if (clause?.namedBindings) {
-            if (ts.isNamespaceImport(clause.namedBindings)) {
-                imports.set(clause.namedBindings.name.text, { module });
-            }
-            else for (const specifier of clause.namedBindings.elements) {
-                if (!specifier.isTypeOnly) imports.set(specifier.name.text, { module, name: (specifier.propertyName ?? specifier.name).text });
+    if (includeFrameworks) {
+        for (const statement of file.statements) {
+            if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+            const module = statement.moduleSpecifier.text;
+            if (!apiGroups[module]) continue;
+            const family = module.split('/')[0];
+            if (!result.frameworks.includes(family)) result.frameworks.push(family);
+            const clause = statement.importClause;
+            if (clause?.isTypeOnly) continue;
+            if (clause?.name) imports.set(clause.name.text, { module });
+            if (clause?.namedBindings) {
+                if (ts.isNamespaceImport(clause.namedBindings)) {
+                    imports.set(clause.namedBindings.name.text, { module });
+                }
+                else for (const specifier of clause.namedBindings.elements) {
+                    if (!specifier.isTypeOnly) imports.set(specifier.name.text, { module, name: (specifier.propertyName ?? specifier.name).text });
+                }
             }
         }
     }
@@ -129,7 +131,7 @@ export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelt
         return false;
     }
     function frameworkCall(node: ts.CallExpression | ts.NewExpression) {
-        if (!imports.size && !macros) return;
+        if (!includeFrameworks || !imports.size && !macros) return;
         const expression = node.expression;
         const identifier = ts.isIdentifier(expression) ? expression :
             ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression) ? expression.expression : undefined;
@@ -166,9 +168,10 @@ export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelt
         if (ts.isCallExpression(node) || ts.isNewExpression(node)) addNodeConstruct(node, 'call', node.expression);
         if (ts.isIfStatement(node) || ts.isSwitchStatement(node)) addKeywordConstruct(node, 'branch', ts.isIfStatement(node) ? 'if' : 'switch');
         if (ts.isConditionalExpression(node)) addNodeConstruct(node, 'branch', node.questionToken);
-        if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node)) {
-            const keyword = text.slice(node.getStart(file)).match(/^(?:for|while|do)\b/)?.[0];
-            if (keyword) addKeywordConstruct(node, 'loop', keyword);
+        if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) ||
+            ts.isWhileStatement(node) || ts.isDoStatement(node)) {
+            const keyword = ts.isDoStatement(node) ? 'do' : ts.isWhileStatement(node) ? 'while' : 'for';
+            addKeywordConstruct(node, 'loop', keyword);
         }
         if (ts.isReturnStatement(node)) addKeywordConstruct(node, 'return', 'return');
         if (ts.isThrowStatement(node)) addKeywordConstruct(node, 'return', 'throw');
@@ -186,8 +189,7 @@ export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelt
             }
         }
         if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-            const keyword = text.slice(node.getStart(file)).match(/^(?:import|export)\b/)?.[0];
-            if (keyword) addKeywordConstruct(node, 'module', keyword);
+            addKeywordConstruct(node, 'module', ts.isImportDeclaration(node) ? 'import' : 'export');
         }
         if (ts.isStringLiteral(node) || ts.isRegularExpressionLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
             || ts.isJsxText(node) || node.kind === ts.SyntaxKind.JSDocComment || ts.isJsxOpeningFragment(node) || ts.isJsxClosingFragment(node) ||
@@ -234,7 +236,7 @@ export function analyzeScript(text: string, jsx = false, macros?: 'vue' | 'svelt
         ts.forEachChild(node, visit);
     }
     visit(file);
-    analyzeScriptFrameworks(file, text, fileName, result);
+    if (includeFrameworks) analyzeScriptFrameworks(file, text, fileName, result);
     // Scan only after literals/JSX have been masked, so comment-like text inside them cannot hide real code.
     const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, chars.join(''));
     let kind: ts.SyntaxKind;

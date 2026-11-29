@@ -3,24 +3,24 @@
 ## alert
 status: enabled
 regex: `(?<![\w$])(?:throw|raise|panic|assert|error|Error|Exception)(?![\w$])`
-examples: ["==","!=","&&"]
+examples: ["panic","error","assert"]
 style: {"color": "#ff0055", "fontWeight": "900", "backgroundColor": "rgba(255, 0, 85, 0.15)", "textDecoration": "underline solid #ff0055 2px"}
 
 ## logic
 status: enabled
-regex: `===|!==|==|!=|&&|\|\||\?\?|<=|>=|[<>?:]|!(?!=)`
+regex: `(?<![=!])==(?!=)|(?<![!])!=(?!=)|&&|\|\||<=|>=|[<>]|!(?!=)`
 examples: ["==","!=","&&"]
 style: {"color": "#00f2ff", "fontWeight": "bold", "backgroundColor": "rgba(0, 242, 255, 0.1)", "border": "1px solid rgba(0, 242, 255, 0.2)", "borderRadius": "2px"}
 
 ## mutation
 status: enabled
-regex: `\+\+|--|\*\*=|\?\?=|>>=|<<=|[+*/%&|^\-]=|(?<![=!<>])=(?![=>])|(?<![\w$])(?:var)(?![\w$])|:=`
+regex: `\+\+|--|>>=|<<=|(?<![+*/%&|^\-])[+*/%&|^\-]=|(?<![=!<>?+\-*/%&|^])=(?![=>])|(?<![\w$])(?:var)(?![\w$])|:=`
 examples: ["var"]
 style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontWeight": "600"}
 
 ## guards
 status: enabled
-regex: `(?<![\w$])(?:if|else|switch|case|default|for|return|break|continue|defer|go|select|range)(?![\w$])`
+regex: `(?<![\w$])(?:if|else|switch|case|default|for|return|break|continue|fallthrough|defer|go|select|range)(?![\w$])`
 examples: ["if","else","switch","case","default","for","return","break","continue","defer","go","select"]
 style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 211, 153, 0.12)"}
 

@@ -1,14 +1,15 @@
-# Bloom 0.15.0
+# Bloom 0.16.4
 
-Bloom now analyzes code through a shared construct model. Language adapters report common syntax concepts such as declarations, calls, control flow, mutations and scopes; framework adapters add local cues such as routes, handlers, components, validation and server/client boundaries. These constructs feed Bloom’s existing views and category colors.
+## What's new
 
-This release adds first-pass local framework recognition for common JavaScript/TypeScript, Python, C#, Java, PHP and Ruby stacks. Recognition is conservative and file-local; it does not resolve aliases, dependencies or behavior across a project. See [Shared construct analysis](CONSTRUCTS.md) for the current coverage and limits.
+- **Local guided target engine:** Choose a case such as debugging behavior, tracing a request, reviewing side effects or understanding a component to get ranked, explained code targets. Recognition combines Bloom categories with language/framework constructs and runs without model calls or source-code uploads.
+- **Saved recognition coverage:** Added a regression fixture for each of the 48 built-in language IDs and all four guide cases. This verifies the saved examples, not recognition accuracy for every program.
 
-Analysis and scrolling are also more efficient: JS/TS framework import checks no longer create a TypeScript program, irrelevant framework tree walks are skipped, conventional keyword checks use a combined scan, and scrolling uses cached viewport span indexes.
+Study profiles, language recipes and saved color themes remain available. See [Study profiles](STUDY_PROFILES.md) and [usage](USAGE.md).
 
 ## Quick install
 
-1. Download **bloom-highlighter-0.15.0.vsix** from the assets below.
+1. Download **bloom-highlighter-0.16.4.vsix** from the assets below.
 2. In desktop VS Code, run **Extensions: Install from VSIX…** and select the file.
 3. Run **Developer: Reload Window**, open a code file, then run **Bloom: Show Sidebar**.
 

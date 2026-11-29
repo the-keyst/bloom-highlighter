@@ -8,6 +8,7 @@ const { BloomPainter, ViewMode } = require('../out/painter/styler');
 const { UniversalLoader } = require('../out/core/loader');
 const { getDepthAnalysis } = require('../out/core/depthTracker');
 const schemas = require('../out/core/definitions.json');
+const { defaultColorTheme } = require('../out/colorThemes');
 
 test.beforeEach(() => {
     UniversalLoader.loadStatic(schemas);
@@ -52,22 +53,55 @@ test('changing views refreshes both visible split editors', () => {
     const first = mock.editor(doc);
     const second = mock.editor(doc);
     painter.setMode(ViewMode.Operational);
-    assert.ok(textRanges(first, '#34d399').includes('return'));
+    assert.ok(textRanges(first, defaultColorTheme.colors.guards).includes('return'));
     painter.setMode(ViewMode.Structural);
-    assert.deepEqual(textRanges(first, '#f472b6'), textRanges(second, '#f472b6'));
-    assert.deepEqual(textRanges(first, '#f472b6'), ['export', 'class']);
-    assert.deepEqual(textRanges(first, '#34d399'), []);
+    assert.deepEqual(textRanges(first, defaultColorTheme.colors.structural), textRanges(second, defaultColorTheme.colors.structural));
+    assert.deepEqual(textRanges(first, defaultColorTheme.colors.structural), ['export', 'class']);
+    assert.deepEqual(textRanges(first, defaultColorTheme.colors.guards), []);
     painter.dispose();
+});
+
+test('study profiles compose categories without changing the fixed view presets', () => {
+    const painter = new BloomPainter();
+    const editor = mock.editor(mock.document('if (ready) return;\nvalue += 1;\nclass Counter {}', 'typescript'));
+    painter.setStudyProfile('Flow and writes', ['guards', 'mutation']);
+    assert.equal(painter.mode, ViewMode.Profile);
+    assert.equal(painter.activeStudyName, 'Flow and writes');
+    assert.deepEqual(painter.categories, ['guards', 'mutation']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), ['if', 'return']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.mutation), ['+=']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.logic), []);
+
+    painter.setMode(ViewMode.Structural);
+    assert.equal(painter.activeStudyName, undefined);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.structural), ['class']);
+    painter.dispose();
+});
+
+test('default and custom themes recolor tinted accents and retain light-theme colors', () => {
+    const previousSettings = mock.settings.languageSettings;
+    mock.settings.languageSettings = { dart: { colors: { logic: '#336699' }, lightColors: { logic: '#17456f' } } };
+    const painter = new BloomPainter();
+    const editor = mock.editor(mock.document('left == right', 'dart'));
+    painter.setStudyProfile('Logic', ['logic']);
+    const logic = [...editor.decorations.keys()].find(type => type.options.color === '#336699');
+    assert.ok(logic);
+    assert.equal(logic.options.backgroundColor, 'rgba(51, 102, 153, 0.1)');
+    assert.equal(logic.options.light.color, '#17456f');
+    assert.doesNotMatch(logic.options.backgroundColor, /0,\s*242,\s*255/);
+    painter.dispose();
+    if (previousSettings === undefined) delete mock.settings.languageSettings;
+    else mock.settings.languageSettings = previousSettings;
 });
 
 test('schema reload recreates styles and removes categories without stale decorations', () => {
     const painter = new BloomPainter();
     const editor = mock.editor(mock.document('return;'));
     painter.update(editor);
-    assert.deepEqual(textRanges(editor, '#34d399'), ['return']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), ['return']);
     UniversalLoader.loadStatic({ typescript: { logic: { regex: 'return', style: { color: '#123456' } } } });
     painter.update(editor);
-    assert.deepEqual(textRanges(editor, '#34d399'), []);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), []);
     assert.deepEqual(textRanges(editor, '#123456'), ['return']);
     painter.dispose();
 });
@@ -86,7 +120,7 @@ test('delayed bloom is cancelled by disable and disposal', async () => {
     const painter = new BloomPainter();
     const editor = mock.editor(mock.document('return;'));
     painter.update(editor, true);
-    assert.deepEqual(textRanges(editor, '#34d399'), []);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), []);
     mock.settings.enabled = false;
     painter.update(editor);
     await delay(45);
@@ -105,14 +139,14 @@ test('speed controls view bloom and edited versions cannot receive stale ranges'
     const editor = mock.editor(mock.document('return;'));
     painter.update(editor, true);
     await delay(35);
-    assert.deepEqual(textRanges(editor, '#34d399'), ['return']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), ['return']);
     painter.update(editor, true);
     const writes = editor.writes;
     editor.document.edit('const a = 1;');
     await delay(35);
     assert.equal(editor.writes, writes, 'An obsolete delayed frame must never write after an edit');
     painter.update(editor);
-    assert.deepEqual(textRanges(editor, '#34d399'), []);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), []);
     painter.dispose();
 });
 
@@ -150,7 +184,7 @@ test('Structural does not highlight a class body when its declaration is outside
     const editor = mock.editor(mock.document(text));
     editor.visibleRanges = [new mock.vscode.Range(new mock.vscode.Position(80, 0), new mock.vscode.Position(90, 0))];
     painter.setMode(ViewMode.Structural);
-    const ranges = painted(editor, '#f472b6');
+    const ranges = painted(editor, defaultColorTheme.colors.structural);
     assert.deepEqual(ranges, []);
     const dimmed = [...editor.decorations].filter(([type]) => type.options.opacity === '0.65').flatMap(([, spans]) => spans);
     assert.ok(dimmed.length);
@@ -167,11 +201,15 @@ test('Structural and Interfaces highlight tokens without expanding into Dart, Py
         const painter = new BloomPainter();
         const editor = mock.editor(mock.document(text, language));
         painter.setMode(ViewMode.Structural);
-        assert.deepEqual(textRanges(editor, '#f472b6'), structural, language);
+        assert.deepEqual(textRanges(editor, defaultColorTheme.colors.structural), structural, language);
         const washes = [...editor.decorations].filter(([type]) => type.options.backgroundColor?.startsWith('hsla('));
         assert.ok(washes.every(([, ranges]) => ranges.length === 0), language);
         painter.setMode(ViewMode.Interfaces);
-        assert.deepEqual(textRanges(editor, '#fbbf24'), interfaces, language);
+        const interfaceTokens = [
+            ...textRanges(editor, defaultColorTheme.colors.interface),
+            ...textRanges(editor, defaultColorTheme.colors.functions)
+        ].sort();
+        assert.deepEqual(interfaceTokens, [...interfaces].sort(), language);
         painter.dispose();
     }
 });
@@ -191,7 +229,8 @@ test('extension activates Dart, repaints both editors, reacts to settings and di
     const first = mock.editor(doc);
     const second = mock.editor(doc);
     const context = { extensionPath: path.resolve(__dirname, '..'), extensionMode: 1, subscriptions: [],
-        workspaceState: { get: (name, fallback) => fallback, update: async () => {} } };
+        workspaceState: { get: (name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (_name, fallback) => fallback, update: async () => {} } };
     t.after(() => context.subscriptions.forEach(subscription => subscription.dispose()));
     activate(context);
     const provider = mock.providers.get('bloom.tree');
@@ -199,13 +238,14 @@ test('extension activates Dart, repaints both editors, reacts to settings and di
     assert.deepEqual(controls.slice(0, 3).map(item => item.command.command),
         ['bloom.viewOperational', 'bloom.viewInterfaces', 'bloom.viewStructural']);
     assert.ok(controls.filter(item => item.command).every(item => mock.commands.has(item.command.command)));
-    await until(() => textRanges(first, '#34d399').includes('return'));
-    assert.deepEqual(textRanges(first, '#34d399'), ['return']);
+    await until(() => textRanges(first, defaultColorTheme.colors.guards).includes('return'));
+    assert.deepEqual(textRanges(first, defaultColorTheme.colors.guards), ['return']);
     doc.edit('throw new Error();');
     mock.events.change({ document: doc });
-    await until(() => textRanges(first, '#ff0055').includes('throw') && textRanges(second, '#ff0055').includes('throw'));
-    assert.deepEqual(textRanges(first, '#ff0055'), ['throw', 'Error']);
-    assert.deepEqual(textRanges(second, '#ff0055'), ['throw', 'Error']);
+    await until(() => textRanges(first, defaultColorTheme.colors.alert).includes('throw') &&
+        textRanges(second, defaultColorTheme.colors.alert).includes('throw'));
+    assert.deepEqual(textRanges(first, defaultColorTheme.colors.alert), ['throw', 'Error']);
+    assert.deepEqual(textRanges(second, defaultColorTheme.colors.alert), ['throw', 'Error']);
     mock.settings.enabled = false;
     mock.events.config({ affectsConfiguration: () => true });
     assert.equal(painted(first).length, 0);
@@ -230,7 +270,7 @@ test('unchanged viewport repaints do not clear highlights or write duplicate dec
     painter.update(editor);
     assert.equal(editor.writes, writes);
     assert.equal(mock.types.length, types);
-    assert.ok(textRanges(editor, '#34d399').includes('return'));
+    assert.ok(textRanges(editor, defaultColorTheme.colors.guards).includes('return'));
     painter.dispose();
 });
 
@@ -240,13 +280,13 @@ test('delayed view replacement retains the previous frame and clears obsolete ca
     const editor = mock.editor(mock.document('class A { run() { return; } }'));
     painter.update(editor);
     painter.setMode(ViewMode.Structural, false);
-    const retained = textRanges(editor, '#34d399');
+    const retained = textRanges(editor, defaultColorTheme.colors.guards);
     painter.update(editor, true);
-    assert.deepEqual(textRanges(editor, '#34d399'), retained);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), retained);
     assert.ok(retained.includes('return'));
     await delay(45);
-    assert.deepEqual(textRanges(editor, '#34d399'), []);
-    assert.deepEqual(textRanges(editor, '#f472b6'), ['class']);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), []);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.structural), ['class']);
     painter.dispose();
 });
 
@@ -270,7 +310,7 @@ test('changing dimming replaces the old layer and disabling a category removes i
     mock.settings.dimOpacity = 0.8;
     mock.settings.languageSettings = { typescript: { categories: { guards: false } } };
     painter.update(editor);
-    assert.deepEqual(textRanges(editor, '#34d399'), []);
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), []);
     const opacityRanges = opacity => [...editor.decorations].filter(([type]) => type.options.opacity === opacity)
         .flatMap(([, ranges]) => ranges);
     assert.deepEqual(opacityRanges('0.65'), []);

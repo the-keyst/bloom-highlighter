@@ -6,16 +6,47 @@ import { UniversalLoader } from './core/loader';
 import { AnalysisService } from './core/analysisService';
 import { registerSidebar } from './sidebar';
 import { categories, OperationalKey } from './core/schemaParser';
-import { highlightingEnabled, categoryEnabled, updateLanguagePreferences } from './preferences';
+import { highlightingEnabled, categoryEnabled, categoryColor, categoryLightColor, updateLanguagePreferences } from './preferences';
+import { builtInColorThemes, ColorPalette, COLOR_THEME_STATE_KEY, createColorThemeId,
+    defaultCategoryColor, defaultColorTheme, SavedColorTheme, validateSavedColorThemes } from './colorThemes';
+import { ActiveStudy, categoryLabels, createStudyProfileId, recipeById, recipesForLanguage, StudyProfile,
+    validateStudyProfiles } from './studyProfiles';
+import { ReadingCase, findTargets, readingCasesForSchema, targetConstructLabels } from './ai/targetEngine';
 
 export function activate(context: vscode.ExtensionContext): void {
     const output = vscode.window.createOutputChannel('Bloom');
+    let studyProfiles: StudyProfile[] = [];
+    let savedColorThemes: SavedColorTheme[] = [];
+    try {
+        studyProfiles = validateStudyProfiles(context.globalState.get<unknown>('bloom.studyProfiles', []));
+    } catch (error) {
+        output.appendLine(String(error));
+        void vscode.window.showErrorMessage('Bloom could not load saved study profiles. See the Bloom output channel.');
+    }
+    try {
+        savedColorThemes = validateSavedColorThemes(context.globalState.get<unknown>(COLOR_THEME_STATE_KEY, []));
+    } catch (error) {
+        output.appendLine(String(error));
+        void vscode.window.showErrorMessage('Bloom could not load saved color themes. See the Bloom output channel.');
+    }
     const definitions = path.join(context.extensionPath, 'out', 'core', 'definitions.json');
     const sourceDefinitions = path.join(context.extensionPath, 'src', 'core', 'definitions');
     const painter = new BloomPainter();
     // Register the view before loading definitions so the sidebar remains available
     // even if a packaged language rule is malformed or missing.
-    const sidebar = registerSidebar(() => ({ mode: painter.mode, categories: painter.categories }));
+    const sidebar = registerSidebar(() => {
+        const document = vscode.window.activeTextEditor?.document;
+        const schema = document && UniversalLoader.getSchema(document.languageId);
+        return {
+            mode: painter.mode,
+            categories: painter.categories,
+            activeStudyName: painter.activeStudyName,
+            activeStudy: context.workspaceState.get<ActiveStudy | undefined>('bloom.activeStudy'),
+            profiles: studyProfiles,
+            recipes: schema ? recipesForLanguage(Object.keys(schema.mapping) as OperationalKey[]) : [],
+            colorThemes: savedColorThemes
+        };
+    });
     try {
         UniversalLoader.loadStatic(JSON.parse(fs.readFileSync(definitions, 'utf8')));
         if (context.extensionMode === vscode.ExtensionMode.Development && fs.existsSync(sourceDefinitions)) {
@@ -40,7 +71,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const label = painter.status(editor);
         const config = vscode.workspace.getConfiguration('bloom', editor?.document.uri);
         const schema = editor && UniversalLoader.getSchema(editor.document.languageId);
-        const signature = JSON.stringify([label, editor?.document.languageId, painter.mode,
+        const signature = JSON.stringify([label, editor?.document.languageId, painter.mode, painter.categories,
             config.get('speed', 0), config.get('dimOpacity', 0.65), config.get('languageSettings', {})]);
         if (signature !== sidebarSignature || editor !== sidebarEditor || schema !== sidebarSchema) {
             sidebarSignature = signature;
@@ -96,8 +127,286 @@ export function activate(context: vscode.ExtensionContext): void {
         for (const editor of vscode.window.visibleTextEditors) cancel(editor);
         painter.setMode(mode, false);
         for (const editor of vscode.window.visibleTextEditors) void update(editor, true);
+        void context.workspaceState.update('bloom.activeStudy', undefined);
         void context.workspaceState.update('bloom.view', mode);
         refreshStatus();
+    };
+    const applyStudy = async (name: string, keys: readonly OperationalKey[], active: ActiveStudy) => {
+        await context.workspaceState.update('bloom.activeStudy', active);
+        for (const editor of vscode.window.visibleTextEditors) cancel(editor);
+        painter.setStudyProfile(name, keys, false);
+        for (const editor of vscode.window.visibleTextEditors) void update(editor, true);
+        refreshStatus();
+    };
+    const saveProfiles = async (profiles: StudyProfile[]) => {
+        const valid = validateStudyProfiles(profiles);
+        await context.globalState.update('bloom.studyProfiles', valid);
+        studyProfiles = valid;
+        sidebar.refresh();
+    };
+    const saveColorThemes = async (themes: SavedColorTheme[]) => {
+        const valid = validateSavedColorThemes(themes);
+        await context.globalState.update(COLOR_THEME_STATE_KEY, valid);
+        savedColorThemes = valid;
+        sidebar.refresh();
+    };
+    const activeLanguageSchema = () => {
+        const document = vscode.window.activeTextEditor?.document;
+        const schema = document && UniversalLoader.getSchema(document.languageId);
+        if (!document || !schema) {
+            void vscode.window.showErrorMessage('Open a supported code file to manage its color theme.');
+            return undefined;
+        }
+        return { document, schema };
+    };
+    const applyColorTheme = async (id: string, targetDocument?: vscode.TextDocument) => {
+        const document = targetDocument ?? activeLanguageSchema()?.document;
+        if (!document || !UniversalLoader.getSchema(document.languageId)) {
+            void vscode.window.showErrorMessage('Open a supported code file to apply its color theme.');
+            return;
+        }
+        if (id === 'language-defaults') {
+            await updateLanguagePreferences(document, current => {
+                const next = { ...current };
+                delete next.colors;
+                delete next.lightColors;
+                return next;
+            });
+            return;
+        }
+        const theme = [...builtInColorThemes, ...savedColorThemes].find(candidate => candidate.id === id);
+        if (!theme) {
+            void vscode.window.showErrorMessage(`The ${id} color theme is not available.`);
+            return;
+        }
+        await updateLanguagePreferences(document, current => ({
+            ...current,
+            colors: { ...theme.colors },
+            lightColors: { ...theme.lightColors }
+        }));
+    };
+    const chooseColorTheme = async () => {
+        const active = activeLanguageSchema();
+        if (!active) return;
+        const choices = [
+            ...builtInColorThemes.map(theme => ({ label: theme.name, description: theme.description, id: theme.id })),
+            { label: 'Bloom palette defaults', description: 'Restore the refined built-in palette for this language.', id: 'language-defaults' },
+            ...savedColorThemes.map(theme => ({
+                label: theme.name,
+                description: 'Saved color theme',
+                id: theme.id
+            }))
+        ];
+        const picked = await vscode.window.showQuickPick(choices, { placeHolder: 'Choose a color theme for this language' });
+        if (picked) await applyColorTheme(picked.id, active.document);
+    };
+    const saveColorTheme = async () => {
+        const active = activeLanguageSchema();
+        if (!active) return;
+        const name = await vscode.window.showInputBox({
+            prompt: 'Name this color theme',
+            placeHolder: 'e.g. Warm focus',
+            validateInput: value => {
+                const normalized = value.trim().toLocaleLowerCase();
+                if (!normalized) return 'Enter a theme name.';
+                if ([...builtInColorThemes, ...savedColorThemes].some(theme => theme.name.toLocaleLowerCase() === normalized)) {
+                    return 'A color theme with this name already exists.';
+                }
+                return undefined;
+            }
+        });
+        if (name === undefined) return;
+        const trimmedName = name.trim();
+        if (!trimmedName) {
+            void vscode.window.showErrorMessage('Enter a name for the color theme.');
+            return;
+        }
+        if ([...builtInColorThemes, ...savedColorThemes].some(theme =>
+            theme.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
+            void vscode.window.showErrorMessage('A color theme with this name already exists.');
+            return;
+        }
+        const colors = {} as ColorPalette;
+        const lightColors = {} as ColorPalette;
+        for (const key of categories) {
+            colors[key] = categoryColor(active.document, key) ??
+                defaultCategoryColor(key, active.schema.mapping[key]?.style.color);
+            lightColors[key] = categoryLightColor(active.document, key) ?? defaultColorTheme.lightColors[key];
+        }
+        const theme: SavedColorTheme = {
+            id: createColorThemeId(trimmedName, savedColorThemes),
+            name: trimmedName,
+            colors,
+            lightColors
+        };
+        await saveColorThemes([...savedColorThemes, theme]);
+    };
+    const deleteColorTheme = async (id: string) => {
+        const theme = savedColorThemes.find(candidate => candidate.id === id);
+        if (!theme) return;
+        const confirmation = await vscode.window.showWarningMessage(
+            `Delete the saved color theme "${theme.name}"?`, { modal: true }, 'Delete');
+        if (confirmation === 'Delete') await saveColorThemes(savedColorThemes.filter(candidate => candidate.id !== id));
+    };
+    const guideForCase = async () => {
+        const editor = vscode.window.activeTextEditor;
+        const document = editor?.document;
+        const schema = document && UniversalLoader.getSchema(document.languageId);
+        if (!editor || !document || !schema) {
+            void vscode.window.showErrorMessage('Open a supported code file to use guided reading.');
+            return;
+        }
+        const config = vscode.workspace.getConfiguration('bloom', document.uri);
+        const text = document.getText();
+        if (text.length > config.get('maxFileSize', 500000)) {
+            void vscode.window.showWarningMessage('Bloom skipped guided reading because this file exceeds the configured size limit.');
+            return;
+        }
+        const version = document.version;
+        const cases = readingCasesForSchema(schema);
+        const selectedCase = await vscode.window.showQuickPick(cases.map(readingCase => ({
+            label: readingCase.name, description: readingCase.description, id: readingCase.id
+        })), { placeHolder: 'What are you trying to understand in this file?' });
+        if (!selectedCase) return;
+        const readingCase: ReadingCase | undefined = cases.find(candidate => candidate.id === selectedCase.id);
+        if (!readingCase) {
+            void vscode.window.showErrorMessage('Bloom could not load that reading case.');
+            return;
+        }
+        const analysis = await analyzer.analyze(document, config.get('frameworks', true));
+        if (document.version !== version || editor.document !== document || vscode.window.activeTextEditor !== editor) {
+            void vscode.window.showWarningMessage('The file changed while Bloom prepared the guide. Run guided reading again.');
+            return;
+        }
+        if (!analysis) {
+            void vscode.window.showErrorMessage('Bloom could not analyze this file for guided reading.');
+            return;
+        }
+        const targets = findTargets(text, analysis, schema, readingCase);
+        if (!targets.length) {
+            void vscode.window.showWarningMessage('Bloom found no matching code targets for this case in the current file.');
+            return;
+        }
+        const choices = targets.map((target, index) => {
+            const evidence = target.evidence.map(signal => {
+                const label = signal.source === 'construct' ?
+                    targetConstructLabels[signal.key] ?? signal.key : categoryLabels[signal.key];
+                return `${label} (${signal.count})`;
+            });
+            return {
+                label: `${index === 0 ? 'Best match' : 'Related area'} · Lines ${target.firstLine + 1}-${target.lastLine + 1}`,
+                description: `Strongest clues: ${evidence.join(' · ')}`,
+                detail: target.excerpt,
+                target
+            };
+        });
+        const selectedRegion = await vscode.window.showQuickPick(choices, {
+            placeHolder: `Recommended portions for ${readingCase.name.toLocaleLowerCase()}`
+        });
+        if (!selectedRegion || vscode.window.activeTextEditor !== editor || editor.document !== document) return;
+        if (document.version !== version) {
+            void vscode.window.showWarningMessage('The file changed while Bloom prepared the guide. Run guided reading again.');
+            return;
+        }
+        const range = new vscode.Range(document.positionAt(selectedRegion.target.start),
+            document.positionAt(selectedRegion.target.end));
+        editor.selection = new vscode.Selection(range.start, range.end);
+        editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+    };
+    const categoryChoices = (selected: readonly OperationalKey[], language: string) => categories.map(key => {
+        const schema = UniversalLoader.getSchema(language);
+        const examples = schema?.mapping[key]?.examples?.slice(0, 3).join(', ');
+        return {
+            label: categoryLabels[key],
+            description: examples || (schema?.mapping[key] ? 'Language category' : 'Not defined for this language'),
+            picked: selected.includes(key),
+            key
+        };
+    });
+    const selectCategories = async (selected: readonly OperationalKey[], language: string): Promise<OperationalKey[] | undefined> => {
+        const picked = await vscode.window.showQuickPick(categoryChoices(selected, language), {
+            canPickMany: true,
+            placeHolder: 'Choose the categories to combine in this study profile'
+        });
+        return picked?.map(item => item.key);
+    };
+    const createStudyProfile = async () => {
+        const document = vscode.window.activeTextEditor?.document;
+        if (!document || !UniversalLoader.getSchema(document.languageId)) {
+            void vscode.window.showErrorMessage('Open a supported code file before creating a study profile.');
+            return;
+        }
+        const name = await vscode.window.showInputBox({
+            prompt: 'Name this study profile',
+            placeHolder: 'e.g. Async control flow',
+            validateInput: value => {
+                const normalized = value.trim().toLocaleLowerCase();
+                if (!normalized) return 'Enter a profile name.';
+                if (studyProfiles.some(profile => profile.name.toLocaleLowerCase() === normalized)) {
+                    return 'A profile with this name already exists.';
+                }
+                return undefined;
+            }
+        });
+        if (name === undefined) return;
+        const selected = await selectCategories(painter.categories, document.languageId);
+        if (!selected) return;
+        if (!selected.length) {
+            void vscode.window.showErrorMessage('Choose at least one category for the profile.');
+            return;
+        }
+        const profile: StudyProfile = {
+            id: createStudyProfileId(name, studyProfiles),
+            name: name.trim(),
+            categories: selected
+        };
+        await saveProfiles([...studyProfiles, profile]);
+        await applyStudy(profile.name, profile.categories, { kind: 'profile', id: profile.id });
+    };
+    const editStudyProfile = async (id: string) => {
+        const profile = studyProfiles.find(candidate => candidate.id === id);
+        if (!profile) return;
+        const language = vscode.window.activeTextEditor?.document.languageId ?? '';
+        const selected = await selectCategories(profile.categories, language);
+        if (!selected) return;
+        if (!selected.length) {
+            void vscode.window.showErrorMessage('Choose at least one category for the profile.');
+            return;
+        }
+        const updated = { ...profile, categories: selected };
+        await saveProfiles(studyProfiles.map(candidate => candidate.id === id ? updated : candidate));
+        const active = context.workspaceState.get<ActiveStudy | undefined>('bloom.activeStudy');
+        if (active?.kind === 'profile' && active.id === id) {
+            await applyStudy(updated.name, updated.categories, active);
+        }
+    };
+    const deleteStudyProfile = async (id: string) => {
+        const profile = studyProfiles.find(candidate => candidate.id === id);
+        if (!profile) return;
+        const confirmed = await vscode.window.showWarningMessage(`Delete study profile "${profile.name}"?`,
+            { modal: true }, 'Delete');
+        if (confirmed !== 'Delete') return;
+        await saveProfiles(studyProfiles.filter(candidate => candidate.id !== id));
+        const active = context.workspaceState.get<ActiveStudy | undefined>('bloom.activeStudy');
+        if (active?.kind === 'profile' && active.id === id) setMode(ViewMode.Operational);
+    };
+    const applyStudyProfile = async (id: string) => {
+        const profile = studyProfiles.find(candidate => candidate.id === id);
+        if (profile) await applyStudy(profile.name, profile.categories, { kind: 'profile', id });
+    };
+    const applyStudyRecipe = async (id: string) => {
+        const document = vscode.window.activeTextEditor?.document;
+        const schema = document && UniversalLoader.getSchema(document.languageId);
+        if (!schema) {
+            void vscode.window.showErrorMessage('Open a supported code file to use its language recipes.');
+            return;
+        }
+        const recipe = recipesForLanguage(Object.keys(schema.mapping) as OperationalKey[]).find(candidate => candidate.id === id);
+        if (!recipe) {
+            void vscode.window.showErrorMessage(`The ${id} recipe is not available for ${schema.id}.`);
+            return;
+        }
+        await applyStudy(recipe.name, recipe.categories, { kind: 'recipe', id });
     };
     const toggle = async () => {
         const editor = vscode.window.activeTextEditor;
@@ -122,6 +431,16 @@ export function activate(context: vscode.ExtensionContext): void {
         }
     };
     context.subscriptions.push(output, status, sidebar,
+        vscode.commands.registerCommand('bloom.createStudyProfile', createStudyProfile),
+        vscode.commands.registerCommand('bloom.applyStudyProfile', applyStudyProfile),
+        vscode.commands.registerCommand('bloom.editStudyProfile', editStudyProfile),
+        vscode.commands.registerCommand('bloom.deleteStudyProfile', deleteStudyProfile),
+        vscode.commands.registerCommand('bloom.applyStudyRecipe', applyStudyRecipe),
+        vscode.commands.registerCommand('bloom.applyColorTheme', applyColorTheme),
+        vscode.commands.registerCommand('bloom.chooseColorTheme', chooseColorTheme),
+        vscode.commands.registerCommand('bloom.saveColorTheme', saveColorTheme),
+        vscode.commands.registerCommand('bloom.deleteColorTheme', deleteColorTheme),
+        vscode.commands.registerCommand('bloom.guideForCase', guideForCase),
         vscode.commands.registerCommand('bloom.toggleDangerous', () => setMode(painter.mode === ViewMode.Dangerous ? ViewMode.Operational : ViewMode.Dangerous)),
         vscode.commands.registerCommand('bloom.toggleDangerFocus', async () => {
             const document = vscode.window.activeTextEditor?.document;
@@ -143,10 +462,7 @@ export function activate(context: vscode.ExtensionContext): void {
             const document = vscode.window.activeTextEditor?.document;
             if (!document || document.languageId !== language || !categories.includes(key)) return;
             const picked = await vscode.window.showQuickPick([
-                { label: 'Default', value: undefined }, { label: 'Red', value: '#ff0055' },
-                { label: 'Cyan', value: '#00f2ff' }, { label: 'Orange', value: '#ff8c00' },
-                { label: 'Green', value: '#34d399' }, { label: 'Amber', value: '#fbbf24' },
-                { label: 'Blue', value: '#38bdf8' }, { label: 'Purple', value: '#a855f7' },
+                { label: 'Theme default', value: undefined },
                 { label: 'Custom hex color', value: 'custom' }
             ], { placeHolder: `Color for ${key} in all ${language} files` });
             if (!picked) return;
@@ -158,9 +474,15 @@ export function activate(context: vscode.ExtensionContext): void {
             }
             await updateLanguagePreferences(document, current => {
                 const colors = { ...current.colors };
-                if (color) colors[key] = color;
-                else delete colors[key];
-                return { ...current, colors };
+                const lightColors = { ...current.lightColors };
+                if (color) {
+                    colors[key] = color;
+                    lightColors[key] = color;
+                } else {
+                    delete colors[key];
+                    delete lightColors[key];
+                }
+                return { ...current, colors, lightColors };
             });
         }),
         vscode.commands.registerCommand('bloom.showSidebar', async () => {
@@ -235,8 +557,30 @@ export function activate(context: vscode.ExtensionContext): void {
             void vscode.commands.executeCommand('setContext', 'bloom.supported', false);
         } }
     );
-    const saved = context.workspaceState.get<ViewMode>('bloom.view', ViewMode.Operational);
-    painter.setMode(Object.values(ViewMode).includes(saved) ? saved : ViewMode.Operational, false);
+    const activeStudy = context.workspaceState.get<unknown>('bloom.activeStudy');
+    let restoredStudy = false;
+    if (activeStudy && typeof activeStudy === 'object' && !Array.isArray(activeStudy) &&
+        typeof (activeStudy as ActiveStudy).id === 'string') {
+        const savedStudy = activeStudy as ActiveStudy;
+        if (savedStudy.kind === 'profile') {
+            const profile = studyProfiles.find(candidate => candidate.id === savedStudy.id);
+            if (profile) {
+                painter.setStudyProfile(profile.name, profile.categories, false);
+                restoredStudy = true;
+            } else output.appendLine(`Saved active study profile "${savedStudy.id}" was not found.`);
+        } else if (savedStudy.kind === 'recipe') {
+            const recipe = recipeById(savedStudy.id);
+            if (recipe) {
+                painter.setStudyProfile(recipe.name, recipe.categories, false);
+                restoredStudy = true;
+            } else output.appendLine(`Saved active study recipe "${savedStudy.id}" was not found.`);
+        } else output.appendLine('Saved active study selection has an unknown type.');
+    } else if (activeStudy !== undefined) output.appendLine('Saved active study selection is invalid.');
+    if (!restoredStudy) {
+        const saved = context.workspaceState.get<ViewMode>('bloom.view', ViewMode.Operational);
+        const modes = [ViewMode.Operational, ViewMode.Interfaces, ViewMode.Structural, ViewMode.Dangerous];
+        painter.setMode(modes.includes(saved) ? saved : ViewMode.Operational, false);
+    }
     for (const editor of vscode.window.visibleTextEditors) void update(editor, true);
     refreshStatus();
 }

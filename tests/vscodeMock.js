@@ -21,6 +21,9 @@ function installMock() {
     class Range {
         constructor(start, end) { this.start = start; this.end = end; }
     }
+    class Selection extends Range {
+        constructor(anchor, active) { super(anchor, active); this.anchor = anchor; this.active = active; }
+    }
     const vscode = {
         EventEmitter: class {
             constructor() { this.listeners = new Set(); this.event = listener => { this.listeners.add(listener); return { dispose: () => this.listeners.delete(listener) }; }; }
@@ -30,7 +33,8 @@ function installMock() {
         ThemeIcon: class { constructor(id, color) { this.id = id; this.color = color; } },
         ThemeColor: class { constructor(id) { this.id = id; } },
         TreeItem: class { constructor(label, collapsibleState) { this.label = label; this.collapsibleState = collapsibleState; } },
-        Position, Range,
+        Position, Range, Selection,
+        TextEditorRevealType: { InCenter: 0 },
         DecorationRangeBehavior: { ClosedClosed: 1 },
         ExtensionMode: { Development: 2, Production: 1 },
         ConfigurationTarget: { Workspace: 2, Global: 1, WorkspaceFolder: 3 },
@@ -56,6 +60,8 @@ function installMock() {
             },
             createStatusBarItem() { return { text: '', show() {}, hide() {}, dispose() {} }; },
             showQuickPick: async () => undefined,
+            showInputBox: async () => undefined,
+            showWarningMessage: async () => undefined,
             createOutputChannel() { return { appendLine: message => messages.push(message), dispose() {} }; },
             showErrorMessage: message => messages.push(message),
             onDidChangeActiveTextEditor: event('active'),
@@ -106,7 +112,8 @@ function installMock() {
         return doc;
     }
     function editor(doc) {
-        const instance = { document: doc, visibleRanges: [], decorations: new Map(), writes: 0,
+        const instance = { document: doc, visibleRanges: [], decorations: new Map(), writes: 0, selection: undefined,
+            revealRange(range, revealType) { this.revealedRange = range; this.revealType = revealType; },
             setDecorations(type, ranges) {
                 if (type.disposed) throw new Error('Writing a disposed decoration');
                 this.writes++;

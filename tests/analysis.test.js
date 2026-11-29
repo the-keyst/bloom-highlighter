@@ -81,6 +81,49 @@ test('mutation operators match their entire range in every supplied language', (
     assert.deepEqual(matches('typescript', 'mutation', 'n++; --n; a ??= b; a &&= b; a **= b'), ['++', '--', '??=', '&&=', '**=']);
 });
 
+test('language recipes reject foreign operators and include study syntax cues', () => {
+    assert.deepEqual(matches('c', 'logic', 'a == b; a != b; a === b; a !== b; a ?? b;'), ['==', '!=']);
+    assert.deepEqual(matches('c', 'mutation', 'a **= b; a ??= b; a += b;'), ['+=']);
+    assert.deepEqual(matches('c', 'structural', '#include <x>\n#define X 1\nint include = 0;'),
+        ['#include', '#define']);
+    assert.deepEqual(matches('csharp', 'interface', 'interface IThing; implements IThing;'), ['interface']);
+    assert.deepEqual(matches('csharp', 'mutation', 'a **= b; a ??= b;'), ['??=']);
+    assert.deepEqual(matches('java', 'logic', 'a === b; a !== b; a ?? b; a == b; a != b;'), ['==', '!=']);
+    assert.deepEqual(matches('java', 'mutation', 'a **= b; a ??= b; a >>>= 1; a += 1;'), ['>>>=', '+=']);
+
+    assert.deepEqual(matches('ruby', 'guards', 'case value; in { name: };'), ['case', 'in']);
+    assert.deepEqual(matches('ruby', 'logic', 'value => pattern'), ['=>']);
+    assert.deepEqual(matches('dart', 'interface', 'base sealed interface'), ['base', 'sealed', 'interface']);
+    assert.deepEqual(matches('typescript', 'interface', 'keyof infer satisfies extends'),
+        ['keyof', 'infer', 'satisfies', 'extends']);
+    assert.deepEqual(matches('go', 'guards', 'fallthrough'), ['fallthrough']);
+    assert.deepEqual(matches('cpp', 'interface', 'concept requires'), ['concept', 'requires']);
+    assert.deepEqual(matches('cpp', 'guards', 'co_await co_return co_yield'), ['co_await', 'co_return', 'co_yield']);
+    assert.deepEqual(matches('rust', 'structural', 'macro_rules!'), ['macro_rules']);
+    assert.deepEqual(matches('scala', 'interface', 'using opaque'), ['using', 'opaque']);
+    assert.deepEqual(matches('scala', 'logic', 'A | B & C'), ['|', '&']);
+    assert.deepEqual(matches('solidity', 'interface', 'receive fallback view pure payable memory storage calldata'),
+        ['receive', 'fallback', 'view', 'pure', 'payable', 'memory', 'storage', 'calldata']);
+    assert.deepEqual(matches('solidity', 'guards', 'emit unchecked'), ['emit', 'unchecked']);
+    assert.deepEqual(matches('sql', 'logic', 'a = b AND c <> d AND e == f AND x && y'),
+        ['=', 'AND', '<>', 'AND', 'AND']);
+    assert.deepEqual(matches('haskell', 'mutation', 'value <- action'), []);
+    assert.deepEqual(matches('haskell', 'guards', 'do value <- action'), ['do', '<-']);
+
+    for (const [language, category] of [
+        ['c', 'alert'], ['c', 'structural'], ['csharp', 'alert'], ['csharp', 'interface'],
+        ['dart', 'interface'], ['go', 'alert'], ['haskell', 'alert'], ['haskell', 'guards'],
+        ['haskell', 'logic'], ['java', 'alert'], ['rust', 'alert'], ['rust', 'structural'],
+        ['scala', 'interface'], ['solidity', 'interface'], ['sql', 'alert'], ['sql', 'logic'],
+        ['typescript', 'interface']
+    ]) {
+        const entry = schemas[language][category];
+        for (const example of entry.examples ?? []) {
+            assert.ok(new RegExp(entry.regex).test(example), `${language}/${category}: ${example}`);
+        }
+    }
+});
+
 test('bare returns, Ruby gates and C++ directives are recognized', () => {
     for (const language of ['typescript', 'python', 'ruby']) {
         assert.deepEqual(matches(language, 'guards', 'return;'), ['return']);
@@ -96,6 +139,8 @@ test('unsupported languages have no fallback and failed reloads retain valid sch
     assert.equal(UniversalLoader.getSchema('vue').id, 'typescript');
     const before = UniversalLoader.getSchema('typescript');
     assert.throws(() => UniversalLoader.loadStatic({ broken: { logic: { regex: '[', style: {} } } }));
+    assert.throws(() => UniversalLoader.loadStatic({}));
+    assert.throws(() => UniversalLoader.loadStatic({ empty: {} }));
     assert.equal(UniversalLoader.getSchema('typescript'), before);
 });
 
@@ -130,6 +175,37 @@ test('React hooks follow import aliases and namespace bindings, excluding shadow
     assert.deepEqual(tokens(text, 'typescript'), ['state', 'React.useEffect']);
     assert.deepEqual(tokens('function useState() {} useState();', 'typescript'), []);
     assert.deepEqual(tokens('import {useState} from "something-else"; useState();', 'typescript'), []);
+});
+
+test('disabling framework enrichment preserves language analysis without scanning framework cues', () => {
+    const script = 'import { useEffect } from "react"; function render() { if (ready) return useEffect(() => {}); }';
+    const enrichedScript = analyzeCode(script, 'typescript', true);
+    const plainScript = analyzeCode(script, 'typescript', false);
+    assert.deepEqual(plainScript.tokens, []);
+    assert.deepEqual(plainScript.frameworks, []);
+    assert.deepEqual(plainScript.code, enrichedScript.code);
+    assert.deepEqual(plainScript.syntax, enrichedScript.syntax);
+    assert.deepEqual(plainScript.constructs.filter(item => item.origin === 'language'),
+        enrichedScript.constructs.filter(item => item.origin === 'language'));
+    assert.equal(plainScript.constructs.some(item => item.origin === 'framework'), false);
+
+    const conventional = 'from fastapi import FastAPI\napp = FastAPI()\n@app.get("/")\ndef index(): return "ok"';
+    const enrichedPython = analyzeCode(conventional, 'python', true);
+    const plainPython = analyzeCode(conventional, 'python', false);
+    assert.deepEqual(plainPython.frameworks, []);
+    assert.deepEqual(plainPython.code, enrichedPython.code);
+    assert.deepEqual(plainPython.constructs.filter(item => item.origin === 'language'),
+        enrichedPython.constructs.filter(item => item.origin === 'language'));
+    assert.equal(plainPython.constructs.some(item => item.origin === 'framework'), false);
+});
+
+test('script constructs retain keyword spans for declarations, modules and loops', () => {
+    const text = 'import value from "pkg"; function work(input: number) { let current = input; var next = current; for (;;) {} while (next) break; do {} while (next); } export { work };';
+    const analysis = analyzeCode(text, 'typescript');
+    const source = span => text.slice(span.start, span.end);
+    assert.deepEqual(analysis.syntax.tokens.filter(token => token.key === 'structural').map(source), ['let', 'var']);
+    assert.deepEqual(analysis.constructs.filter(item => item.kind === 'module').map(source), ['import', 'export']);
+    assert.deepEqual(analysis.constructs.filter(item => item.kind === 'loop').map(source), ['for', 'while', 'do']);
 });
 
 test('JSX components and events are categorized without treating attributes as source', () => {

@@ -8,13 +8,13 @@ style: {"color": "#ff0055", "fontWeight": "900", "backgroundColor": "rgba(255, 0
 
 ## logic
 status: enabled
-regex: `===|!==|==|!=|&&|\|\||\?\?|<=|>=|[<>?:]|!(?!=)`
+regex: `(?<![=!])==(?!=)|(?<![!])!=(?!=)|&&|\|\||<=|>=|[<>:]|(?<!\?)\?(?!\?)|!(?!=)|(?<!\|)\|(?!=)|&`
 examples: ["==","!=","&&"]
 style: {"color": "#00f2ff", "fontWeight": "bold", "backgroundColor": "rgba(0, 242, 255, 0.1)", "border": "1px solid rgba(0, 242, 255, 0.2)", "borderRadius": "2px"}
 
 ## mutation
 status: enabled
-regex: `\+\+|--|\*\*=|\?\?=|>>=|<<=|[+*/%&|^\-]=|(?<![=!<>])=(?![=>])|(?<![\w$])(?:var)(?![\w$])`
+regex: `\+\+|--|>>=|<<=|(?<![+*/%&|^\-])[+*/%&|^\-]=|(?<![=!<>?+\-*/%&|^])=(?![=>])|(?<![\w$])(?:var)(?![\w$])`
 examples: ["var"]
 style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontWeight": "600"}
 
@@ -26,8 +26,8 @@ style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 2
 
 ## interface
 status: enabled
-regex: `(?<![\w$])(?:def|trait|type|extension)(?![\w$])`
-examples: ["def","trait","type","extension"]
+regex: `(?<![\w$])(?:def|trait|type|extension|using|opaque)(?![\w$])`
+examples: ["def","trait","type","extension","using","opaque"]
 style: {"color": "#fbbf24", "fontWeight": "bold", "backgroundColor": "rgba(251, 191, 36, 0.15)", "textDecoration": "underline solid rgba(251, 191, 36, 0.4) 2px"}
 
 ## native

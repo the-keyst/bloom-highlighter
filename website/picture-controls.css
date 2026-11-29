@@ -693,7 +693,64 @@ button.ide-action:disabled {
 .extension-language-status span { color: #8e8598; font-size: 9px; }
 .extension-language-status small { grid-column: 1 / -1; color: #8ee5c4; font-size: 9px; }
 .extension-language-status small i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #89d185; }
-.extension-adjustments-title { margin-top: 14px !important; }
+.extension-study-heading { margin-top: 12px !important; }
+.extension-recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.extension-recipe {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  background: #2d2d30;
+  color: #d4ccdc;
+}
+.extension-recipe.active { border-color: #007fd4; background: #094771; }
+.extension-recipe-icon { color: #8ee5c4; font-size: 11px; font-weight: 600; text-align: center; }
+.extension-recipe strong, .extension-recipe small, .extension-profile-card strong, .extension-profile-card small { display: block; }
+.extension-recipe strong, .extension-profile-card strong { overflow-wrap: anywhere; font-size: 8px; font-weight: 500; }
+.extension-recipe small, .extension-profile-card small { margin-top: 2px; color: #a0a0a0; font-size: 7px; line-height: 1.25; }
+.extension-profile-card {
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #007fd4;
+  border-radius: 3px;
+  background: #094771;
+}
+.extension-create-profile {
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px dashed #55505d;
+  border-radius: 3px;
+  color: #c7bdcf;
+  font-size: 8px;
+  text-align: center;
+}
+.extension-create-profile span { margin-right: 4px; color: #8ee5c4; font-weight: 700; }
+.extension-guide-card {
+  display: grid;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 6px;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  background: #2d2d30;
+}
+.extension-guide-card strong { color: #d4ccdc; font-size: 8px; font-weight: 500; }
+.extension-guide-card small { color: #a0a0a0; font-size: 7px; line-height: 1.25; }
+.extension-adjustments-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px !important;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.extension-adjustments-title small { color: #a0a0a0; font-size: 7px; font-weight: 400; }
+.extension-adjustments[open] .extension-adjustments-title { margin-bottom: 5px !important; }
 
 .extension-settings { display: grid; gap: 0; }
 

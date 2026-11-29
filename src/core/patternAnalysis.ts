@@ -6,6 +6,7 @@ import { constructCategories } from './constructs';
 
 const nameKeys: OperationalKey[] = ['alert', 'logic', 'mutation', 'guards', 'anchor', 'interface', 'native', 'prototype', 'structural'];
 const constructSpanCache = new WeakMap<CodeAnalysis, Map<OperationalKey, Span[]>>();
+const categorySpanCache = new WeakMap<CodeAnalysis, WeakMap<LanguageSchema, Map<OperationalKey, Span[]>>>();
 
 function constructSpans(analysis: CodeAnalysis): Map<OperationalKey, Span[]> {
     let indexed = constructSpanCache.get(analysis);
@@ -68,7 +69,7 @@ export function scriptPatterns(file: ts.SourceFile, code: string): SyntaxAnalysi
         if (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isPropertyDeclaration(node)) initializer(node);
         if (ts.isVariableDeclarationList(node)) {
             const start = node.getStart(file);
-            const word = code.slice(start).match(/^(?:let|var)\b/)?.[0];
+            const word = code.startsWith('let', start) ? 'let' : code.startsWith('var', start) ? 'var' : undefined;
             if (word) { result.exclude('mutation', { start, end: start + word.length }); result.add('structural', { start, end: start + word.length }); }
         }
         if (ts.isTypeNode(node)) result.exclude('functions', span(node));
@@ -239,6 +240,18 @@ function overlaps(ranges: Span[], span: Span): boolean {
 export function categorySpans(analysis: CodeAnalysis, schema: LanguageSchema, key: OperationalKey): Span[] {
     const mapping = schema.mapping[key];
     if (!mapping) return [];
+    let schemas = categorySpanCache.get(analysis);
+    if (!schemas) {
+        schemas = new WeakMap();
+        categorySpanCache.set(analysis, schemas);
+    }
+    let categories = schemas.get(schema);
+    if (!categories) {
+        categories = new Map();
+        schemas.set(schema, categories);
+    }
+    const cached = categories.get(key);
+    if (cached) return cached;
     const exclusions = analysis.syntax?.exclusions[key] ?? [];
     const unique = new Map<string, Span>();
     const add = (token: Span) => unique.set(`${token.start}:${token.end}`, { start: token.start, end: token.end });
@@ -252,5 +265,7 @@ export function categorySpans(analysis: CodeAnalysis, schema: LanguageSchema, ke
     for (const token of analysis.syntax?.tokens ?? []) if (token.key === key) add(token);
     for (const token of analysis.tokens) if (token.key === key) add(token);
     for (const construct of constructSpans(analysis).get(key) ?? []) add(construct);
-    return [...unique.values()];
+    const spans = [...unique.values()];
+    categories.set(key, spans);
+    return spans;
 }

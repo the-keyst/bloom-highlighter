@@ -8,26 +8,26 @@ style: {"color": "#ff0055", "fontWeight": "900", "backgroundColor": "rgba(255, 0
 
 ## logic
 status: enabled
-regex: `===|!==|==|!=|&&|\|\||\?\?|<=|>=|[<>?:]|!(?!=)`
+regex: `(?<![=!])==(?!=)|(?<![!])!=(?!=)|&&|\|\||<=|>=|[<>?:]|!(?!=)`
 examples: ["==","!=","&&"]
 style: {"color": "#00f2ff", "fontWeight": "bold", "backgroundColor": "rgba(0, 242, 255, 0.1)", "border": "1px solid rgba(0, 242, 255, 0.2)", "borderRadius": "2px"}
 
 ## mutation
 status: enabled
-regex: `\+\+|--|\*\*=|\?\?=|>>=|<<=|[+*/%&|^\-]=|(?<![=!<>])=(?![=>])|(?!)`
+regex: `\+\+|--|>>=|<<=|(?<![+*/%&|^\-])[+*/%&|^\-]=|(?<![=!<>?+\-*/%&|^])=(?![=>])|(?!)`
 examples: ["+=","="]
 style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontWeight": "600"}
 
 ## guards
 status: enabled
-regex: `(?<![\w$])(?:if|else|for|while|do|return|break|continue|try|catch|revert|require|assert)(?![\w$])`
+regex: `(?<![\w$])(?:if|else|for|while|do|return|break|continue|try|catch|revert|require|assert|emit|unchecked)(?![\w$])`
 examples: ["if","else","for","while","do","return","break","continue","try","catch","revert","require"]
 style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 211, 153, 0.12)"}
 
 ## interface
 status: enabled
-regex: `(?<![\w$])(?:function|interface|modifier|event|error|returns)(?![\w$])`
-examples: ["function","interface","modifier","event","error","returns"]
+regex: `(?<![\w$])(?:function|interface|modifier|event|error|returns|receive|fallback|view|pure|payable|public|private|internal|external|memory|storage|calldata)(?![\w$])`
+examples: ["function","interface","modifier","event","error","returns","receive","fallback","view","pure","payable","memory","storage","calldata"]
 style: {"color": "#fbbf24", "fontWeight": "bold", "backgroundColor": "rgba(251, 191, 36, 0.15)", "textDecoration": "underline solid rgba(251, 191, 36, 0.4) 2px"}
 
 ## native

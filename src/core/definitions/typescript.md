@@ -22,7 +22,8 @@ style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 2
 
 ## interface
 status: enabled
-regex: `\b(interface|type|enum|function)\b`
+regex: `\b(interface|type|enum|function|keyof|infer|satisfies|extends)\b`
+examples: ["keyof","infer","satisfies","extends"]
 style: {"color": "#fbbf24", "fontWeight": "bold", "backgroundColor": "rgba(251, 191, 36, 0.15)", "textDecoration": "underline solid rgba(251, 191, 36, 0.4) 2px"}
 
 ## native

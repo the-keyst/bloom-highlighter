@@ -2,7 +2,7 @@
   "name": "bloom-highlighter",
   "displayName": "Bloom Syntax Highlighter",
   "description": "Language-specific cognitive code views, category switches, colors and risky-operation review",
-  "version": "0.15.0",
+  "version": "0.16.4",
   "repository": {
     "type": "git",
     "url": "https://github.com/the-keyst/bloom-highlighter.git"
@@ -48,13 +48,13 @@
         {
           "id": "bloom.controls",
           "name": "Code Views",
-            "type": "webview"
-          },
-          {
-            "id": "bloom.tree",
-            "name": "Quick Navigation",
-            "type": "tree"
-          }
+          "type": "webview"
+        },
+        {
+          "id": "bloom.tree",
+          "name": "Quick Navigation",
+          "type": "tree"
+        }
       ]
     },
     "commands": [
@@ -73,6 +73,10 @@
       {
         "command": "bloom.selectView",
         "title": "Bloom: Choose View"
+      },
+      {
+        "command": "bloom.createStudyProfile",
+        "title": "Bloom: Create Study Profile"
       },
       {
         "command": "bloom.toggle",
@@ -121,6 +125,18 @@
       {
         "command": "bloom.chooseColor",
         "title": "Bloom: Choose Category Color"
+      },
+      {
+        "command": "bloom.chooseColorTheme",
+        "title": "Bloom: Choose Color Theme"
+      },
+      {
+        "command": "bloom.saveColorTheme",
+        "title": "Bloom: Save Color Theme"
+      },
+      {
+        "command": "bloom.guideForCase",
+        "title": "Bloom: Guide Me Through This File"
       }
     ],
     "keybindings": [
@@ -210,6 +226,13 @@
                   "type": "string",
                   "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
                 }
+              },
+              "lightColors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                }
               }
             }
           }
@@ -222,120 +245,120 @@
         "id": "bloom.legend.alert",
         "description": "Bloom alert legend color",
         "defaults": {
-          "dark": "#ff0055",
-          "light": "#b42342",
-          "highContrast": "#ff0055",
-          "highContrastLight": "#b42342"
+          "dark": "#ff7b72",
+          "light": "#b13c36",
+          "highContrast": "#ff7b72",
+          "highContrastLight": "#b13c36"
         }
       },
       {
         "id": "bloom.legend.logic",
         "description": "Bloom logic legend color",
         "defaults": {
-          "dark": "#00f2ff",
-          "light": "#006875",
-          "highContrast": "#00f2ff",
-          "highContrastLight": "#006875"
+          "dark": "#45c6d8",
+          "light": "#007783",
+          "highContrast": "#45c6d8",
+          "highContrastLight": "#007783"
         }
       },
       {
         "id": "bloom.legend.mutation",
         "description": "Bloom mutation legend color",
         "defaults": {
-          "dark": "#ff8c00",
-          "light": "#9b4900",
-          "highContrast": "#ff8c00",
-          "highContrastLight": "#9b4900"
+          "dark": "#f4a259",
+          "light": "#a94e00",
+          "highContrast": "#f4a259",
+          "highContrastLight": "#a94e00"
         }
       },
       {
         "id": "bloom.legend.guards",
         "description": "Bloom guards legend color",
         "defaults": {
-          "dark": "#34d399",
-          "light": "#126741",
-          "highContrast": "#34d399",
-          "highContrastLight": "#126741"
+          "dark": "#78d6a2",
+          "light": "#21754d",
+          "highContrast": "#78d6a2",
+          "highContrastLight": "#21754d"
         }
       },
       {
         "id": "bloom.legend.interface",
         "description": "Bloom interface legend color",
         "defaults": {
-          "dark": "#fbbf24",
-          "light": "#765500",
-          "highContrast": "#fbbf24",
-          "highContrastLight": "#765500"
+          "dark": "#f2d16b",
+          "light": "#806000",
+          "highContrast": "#f2d16b",
+          "highContrastLight": "#806000"
         }
       },
       {
         "id": "bloom.legend.native",
         "description": "Bloom native legend color",
         "defaults": {
-          "dark": "#38bdf8",
-          "light": "#006891",
-          "highContrast": "#38bdf8",
-          "highContrastLight": "#006891"
+          "dark": "#72a7f2",
+          "light": "#2e5fa8",
+          "highContrast": "#72a7f2",
+          "highContrastLight": "#2e5fa8"
         }
       },
       {
         "id": "bloom.legend.prototype",
         "description": "Bloom prototype legend color",
         "defaults": {
-          "dark": "#818cf8",
-          "light": "#5541a5",
-          "highContrast": "#818cf8",
-          "highContrastLight": "#5541a5"
+          "dark": "#aa97f1",
+          "light": "#6250a4",
+          "highContrast": "#aa97f1",
+          "highContrastLight": "#6250a4"
         }
       },
       {
         "id": "bloom.legend.structural",
         "description": "Bloom structural legend color",
         "defaults": {
-          "dark": "#f472b6",
-          "light": "#a32771",
-          "highContrast": "#f472b6",
-          "highContrastLight": "#a32771"
+          "dark": "#f08cb8",
+          "light": "#a23866",
+          "highContrast": "#f08cb8",
+          "highContrastLight": "#a23866"
         }
       },
       {
         "id": "bloom.legend.anchor",
         "description": "Bloom anchor legend color",
         "defaults": {
-          "dark": "#ffffff",
-          "light": "#333333",
-          "highContrast": "#ffffff",
-          "highContrastLight": "#333333"
+          "dark": "#e8e3d8",
+          "light": "#4a4a48",
+          "highContrast": "#e8e3d8",
+          "highContrastLight": "#4a4a48"
         }
       },
       {
         "id": "bloom.legend.internal",
         "description": "Bloom internal legend color",
         "defaults": {
-          "dark": "#a855f7",
-          "light": "#7535a5",
-          "highContrast": "#a855f7",
-          "highContrastLight": "#7535a5"
+          "dark": "#ce8be5",
+          "light": "#853a91",
+          "highContrast": "#ce8be5",
+          "highContrastLight": "#853a91"
         }
       },
       {
         "id": "bloom.legend.danger",
         "description": "Potentially risky operations",
         "defaults": {
-          "dark": "#ff4d4d",
-          "light": "#b42318",
-          "highContrast": "#ff4d4d",
-          "highContrastLight": "#b42318"
+          "dark": "#ff4d5a",
+          "light": "#b4232d",
+          "highContrast": "#ff4d5a",
+          "highContrastLight": "#b4232d"
         }
       },
       {
         "id": "bloom.legend.functions",
         "description": "Bloom functions and calls color",
         "defaults": {
-          "highContrastLight": "#765500",
-          "dark": "#fbbf24",
-          "highContrast": "#fbbf24",
-          "light": "#765500"
+          "highContrastLight": "#0d6b61",
+          "dark": "#67c9b7",
+          "highContrast": "#67c9b7",
+          "light": "#0d6b61"
         }
       }
     ]

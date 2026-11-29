@@ -9,11 +9,19 @@ const { registerSidebar } = require('../out/sidebar');
 
 function section(id) {
     const provider = mock.providers.get('bloom.tree');
-    const root = provider.getChildren();
-    const heading = root.find(row => row.id === 'bloom.highlighting');
-    assert.ok(heading, 'Section must be inside the existing Code Views panel');
-    assert.equal(heading.collapsibleState, mock.vscode.TreeItemCollapsibleState.Expanded);
-    return { getChildren: () => provider.getChildren(heading).filter(row => id === 'bloom.colors' ? row.contextValue : id === 'bloom.legend' ? !row.command : true), onDidChangeTreeData: provider.onDidChangeTreeData };
+    const getRows = () => {
+        const heading = provider.getChildren().find(row => row.id === 'bloom.highlighting');
+        assert.ok(heading, 'Section must be inside the existing Code Views panel');
+        assert.equal(heading.collapsibleState, mock.vscode.TreeItemCollapsibleState.Expanded);
+        const rows = provider.getChildren(heading);
+        if (id === 'bloom.adjustments') {
+            const adjustments = rows.find(row => row.id === id);
+            assert.ok(adjustments, 'Adjustments must be grouped in the Code Views panel');
+            return provider.getChildren(adjustments);
+        }
+        return rows.filter(row => id === 'bloom.colors' ? row.contextValue : id === 'bloom.legend' ? !row.command : true);
+    };
+    return { getChildren: getRows, onDidChangeTreeData: provider.onDidChangeTreeData };
 }
 
 test.beforeEach(() => {
@@ -23,6 +31,8 @@ test.beforeEach(() => {
     mock.vscode.window.activeTextEditor = undefined;
     mock.vscode.workspace.workspaceFolders = [];
     mock.vscode.window.showQuickPick = async () => undefined;
+    mock.vscode.window.showInputBox = async () => undefined;
+    mock.vscode.window.showWarningMessage = async () => undefined;
     Object.keys(mock.overrides).forEach(key => delete mock.overrides[key]);
     mock.settingWrites.length = 0;
 });
@@ -77,7 +87,8 @@ test('adjustments change real settings, restore delay, respect folder scope and 
     const { activate } = require('../out/extension');
     const state = new Map();
     const context = { extensionPath: path.resolve(__dirname, '..'), extensionMode: 1, subscriptions: [],
-        workspaceState: { get: (name, fallback) => state.get(name) ?? fallback, update: async (name, value) => state.set(name, value) } };
+        workspaceState: { get: (name, fallback) => state.get(name) ?? fallback, update: async (name, value) => state.set(name, value) },
+        globalState: { get: (name, fallback) => state.get(name) ?? fallback, update: async (name, value) => state.set(name, value) } };
     mock.editor(mock.document('class Counter {}', 'dart'));
     activate(context);
     t.after(() => context.subscriptions.forEach(item => item.dispose()));
@@ -111,6 +122,94 @@ test('adjustments change real settings, restore delay, respect folder scope and 
     assert.ok(mock.commands.has('bloom.showSidebar'));
 });
 
+test('color themes replace the full language palette and save named themes globally', async t => {
+    const { activate } = require('../out/extension');
+    const userValues = new Map();
+    const previousSettings = mock.settings.languageSettings;
+    const context = { extensionPath: path.resolve(__dirname, '..'), extensionMode: 1, subscriptions: [],
+        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (name, fallback) => userValues.get(name) ?? fallback, update: async (name, value) => userValues.set(name, value) } };
+    mock.settings.languageSettings = {
+        dart: { enabled: false, colors: { logic: '#123456', danger: '#654321' }, lightColors: { logic: '#abcdef' } },
+        python: { colors: { logic: '#fedcba' } }
+    };
+    mock.editor(mock.document('if (ready) return;', 'dart'));
+    activate(context);
+    t.after(() => {
+        context.subscriptions.forEach(item => item.dispose());
+        if (previousSettings === undefined) delete mock.settings.languageSettings;
+        else mock.settings.languageSettings = previousSettings;
+    });
+
+    const { builtInColorThemes } = require('../out/colorThemes');
+    mock.vscode.window.showQuickPick = async items => items.find(item => item.id === builtInColorThemes[1].id);
+    await mock.commands.get('bloom.chooseColorTheme')();
+    const applied = mock.settings.languageSettings.dart;
+    assert.deepEqual(Object.keys(applied.colors).sort(), Object.keys(builtInColorThemes[1].colors).sort());
+    assert.deepEqual(applied.colors, builtInColorThemes[1].colors);
+    assert.deepEqual(applied.lightColors, builtInColorThemes[1].lightColors);
+    assert.equal(applied.enabled, false);
+    assert.deepEqual(mock.settings.languageSettings.python.colors, { logic: '#fedcba' });
+
+    mock.vscode.window.showInputBox = async () => 'Ocean copy';
+    await mock.commands.get('bloom.saveColorTheme')();
+    const saved = userValues.get('bloom.colorThemes');
+    assert.equal(saved[0].name, 'Ocean copy');
+    assert.deepEqual(saved[0].colors, builtInColorThemes[1].colors);
+    assert.deepEqual(saved[0].lightColors, builtInColorThemes[1].lightColors);
+
+    mock.settings.languageSettings.dart.colors = { logic: '#010203' };
+    mock.vscode.window.showQuickPick = async items => items.find(item => item.id === saved[0].id);
+    await mock.commands.get('bloom.chooseColorTheme')();
+    assert.deepEqual(mock.settings.languageSettings.dart.colors, saved[0].colors);
+    assert.deepEqual(mock.settings.languageSettings.dart.lightColors, saved[0].lightColors);
+
+    mock.vscode.window.showWarningMessage = async () => 'Delete';
+    await mock.commands.get('bloom.deleteColorTheme')(saved[0].id);
+    assert.deepEqual(userValues.get('bloom.colorThemes'), []);
+
+    mock.vscode.window.showQuickPick = async items => items.find(item => item.id === 'language-defaults');
+    await mock.commands.get('bloom.chooseColorTheme')();
+    assert.equal('colors' in mock.settings.languageSettings.dart, false);
+    assert.equal('lightColors' in mock.settings.languageSettings.dart, false);
+});
+
+test('guided reading ranks case-relevant portions and navigates to the selected lines', async t => {
+    const { activate } = require('../out/extension');
+    const context = { extensionPath: path.resolve(__dirname, '..'), extensionMode: 1, subscriptions: [],
+        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (_name, fallback) => fallback, update: async () => {} } };
+    const editor = mock.editor(mock.document('if (failed == true) throw Exception();\ncount += 1;', 'dart'));
+    activate(context);
+    t.after(() => context.subscriptions.forEach(item => item.dispose()));
+
+    let quickPickCount = 0;
+    let caseChoices;
+    let regionChoices;
+    mock.vscode.window.showQuickPick = async items => {
+        quickPickCount++;
+        if (quickPickCount === 1) {
+            caseChoices = items;
+            return items.find(item => item.id === 'debug-behavior');
+        }
+        regionChoices = items;
+        return items[0];
+    };
+    await mock.commands.get('bloom.guideForCase')();
+    assert.ok(caseChoices.some(item => item.label === 'Debug surprising behavior'));
+    assert.ok(regionChoices.length > 0);
+    assert.match(regionChoices[0].label, /Best match/);
+    assert.match(regionChoices[0].description, /Strongest clues/);
+    assert.match(regionChoices[0].description, /Errors and warnings|Conditions and derived values/);
+    assert.ok(editor.selection);
+    const selected = editor.document.getText().slice(
+        editor.document.offsetAt(editor.selection.start), editor.document.offsetAt(editor.selection.end));
+    assert.match(selected, /if \(failed == true\)/);
+    assert.match(selected, /count \+= 1/);
+    assert.equal(editor.revealType, mock.vscode.TextEditorRevealType.InCenter);
+    assert.ok(require('../package.json').contributes.commands.some(command => command.command === 'bloom.guideForCase'));
+});
+
 
 test('all highlighting controls share one expanded section with category actions', t => {
     mock.editor(mock.document('return;', 'dart'));
@@ -121,18 +220,90 @@ test('all highlighting controls share one expanded section with category actions
     assert.deepEqual(root.map(row => row.label), ['Code Highlighting']);
     const rows = provider.getChildren(root[0]);
     for (const label of ['Operational', 'Interfaces', 'Structural', 'Dangerous', 'Toggle highlighting',
-        'This language', 'Dimming', 'Instant switching', 'Strong danger focus', 'Active view']) {
+        'This language', 'Adjustments', 'Active view']) {
         assert.ok(rows.some(row => row.label === label), label);
+    }
+    const adjustments = rows.find(row => row.id === 'bloom.adjustments');
+    assert.equal(adjustments.collapsibleState, mock.vscode.TreeItemCollapsibleState.Collapsed);
+    const adjustmentRows = provider.getChildren(adjustments);
+    for (const label of ['Dimming', 'Instant switching', 'Strong danger focus', 'Framework cues']) {
+        assert.ok(adjustmentRows.some(row => row.label === label), label);
     }
     const category = rows.find(row => row.contextValue === 'guards');
     assert.deepEqual(provider.getChildren(category).filter(row => row.command).map(row => row.command.command),
         ['bloom.toggleCategory', 'bloom.chooseColor']);
 });
 
+test('language recipes and named profiles compose categories in the icon-guided sidebar', async t => {
+    const { activate } = require('../out/extension');
+    const workspaceValues = new Map();
+    const userValues = new Map();
+    const memento = values => ({
+        get: (name, fallback) => values.get(name) ?? fallback,
+        update: async (name, value) => values.set(name, value)
+    });
+    const context = {
+        extensionPath: path.resolve(__dirname, '..'),
+        extensionMode: 1,
+        subscriptions: [],
+        workspaceState: memento(workspaceValues),
+        globalState: memento(userValues)
+    };
+    mock.editor(mock.document('if (ready) return;\nvalue += 1;', 'dart'));
+    activate(context);
+    t.after(() => context.subscriptions.forEach(item => item.dispose()));
+
+    let receiveMessage;
+    const webview = {
+        options: {},
+        html: '',
+        cspSource: 'vscode-webview:',
+        onDidReceiveMessage: listener => { receiveMessage = listener; return { dispose() {} }; },
+        postMessage: async message => mock.messages.push(message)
+    };
+    mock.providers.get('bloom.controls').resolveWebviewView({
+        webview,
+        onDidDispose: () => ({ dispose() {} })
+    });
+    assert.match(webview.html, /class="view-icon"/);
+    assert.match(webview.html, /Language recipes/);
+    assert.match(webview.html, /Guided reading/);
+    assert.match(webview.html, /data-command="bloom\.guideForCase"/);
+    assert.match(webview.html, /data-command="bloom\.createStudyProfile"/);
+    assert.match(webview.html, /<details id="adjustments-details">/);
+    assert.match(webview.html, /data-command="bloom\.chooseColorTheme"/);
+    assert.match(webview.html, /data-command="bloom\.saveColorTheme"/);
+    assert.match(mock.messages.at(-1).state.recipes.map(recipe => recipe.name).join(' '), /Control flow/);
+
+    mock.vscode.window.showInputBox = async () => 'Async flow';
+    mock.vscode.window.showQuickPick = async (items, options) => options.canPickMany ?
+        items.filter(item => ['guards', 'mutation'].includes(item.key)) : undefined;
+    await receiveMessage({ type: 'command', command: 'bloom.createStudyProfile' });
+    const [profile] = userValues.get('bloom.studyProfiles');
+    assert.equal(profile.name, 'Async flow');
+    assert.deepEqual(profile.categories, ['mutation', 'guards']);
+    assert.deepEqual(workspaceValues.get('bloom.activeStudy'), { kind: 'profile', id: profile.id });
+
+    mock.vscode.window.showQuickPick = async (items, options) => options.canPickMany ?
+        items.filter(item => ['logic', 'guards'].includes(item.key)) : undefined;
+    await receiveMessage({ type: 'editProfile', id: profile.id });
+    assert.deepEqual(userValues.get('bloom.studyProfiles')[0].categories, ['logic', 'guards']);
+
+    await receiveMessage({ type: 'applyRecipe', id: 'types' });
+    assert.deepEqual(workspaceValues.get('bloom.activeStudy'), { kind: 'recipe', id: 'types' });
+    assert.equal(mock.providers.get('bloom.tree').getChildren().flatMap(item =>
+        mock.providers.get('bloom.tree').getChildren(item)).find(item => item.label === 'Active view').description, 'Study: Types and contracts');
+
+    mock.vscode.window.showWarningMessage = async () => 'Delete';
+    await receiveMessage({ type: 'deleteProfile', id: profile.id });
+    assert.deepEqual(userValues.get('bloom.studyProfiles'), []);
+});
+
 test('main highlighting toggle updates the effective folder override', async t => {
     const { activate } = require('../out/extension');
     const context = { extensionPath: path.resolve(__dirname, '..'), extensionMode: 1, subscriptions: [],
-        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} } };
+        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (_name, fallback) => fallback, update: async () => {} } };
     mock.editor(mock.document('return;', 'dart'));
     mock.vscode.workspace.workspaceFolders = [{}];
     mock.overrides.enabled = { workspaceFolderValue: true };

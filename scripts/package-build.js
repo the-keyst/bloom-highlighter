@@ -13,12 +13,13 @@ const option = name => {
 };
 const buildNumber = option('--build-number') ?? process.env.CI_PIPELINE_IID ?? process.env.GITHUB_RUN_NUMBER ?? process.env.BUILD_NUMBER;
 const attempt = option('--build-attempt') ?? process.env.GITHUB_RUN_ATTEMPT ?? '1';
+const isPositiveInteger = value => /^\d+$/.test(value ?? '') && /[1-9]/.test(value);
 
-if (!/^\d+$/.test(buildNumber ?? '')) {
+if (!isPositiveInteger(buildNumber)) {
     console.error('Provide an incrementing build number with --build-number or CI_PIPELINE_IID, GITHUB_RUN_NUMBER, or BUILD_NUMBER.');
     process.exit(1);
 }
-if (!/^\d+$/.test(attempt)) {
+if (!isPositiveInteger(attempt)) {
     console.error('Build attempt must be a positive integer.');
     process.exit(1);
 }

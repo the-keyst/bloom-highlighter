@@ -7,7 +7,7 @@ style: {"color": "#ff0055", "fontWeight": "900", "backgroundColor": "rgba(255, 0
 
 ## logic
 status: enabled
-regex: `\b(and|or|not)\b|===|==|!=|<=|>=|&&|\|\||!(?!=)|[<>]`
+regex: `\b(and|or|not)\b|=>|===|==|!=|<=|>=|&&|\|\||!(?!=)|[<>]`
 style: {"color": "#00f2ff", "fontWeight": "bold", "backgroundColor": "rgba(0, 242, 255, 0.1)", "border": "1px solid rgba(0, 242, 255, 0.2)", "borderRadius": "2px"}
 
 ## mutation
@@ -17,7 +17,7 @@ style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontW
 
 ## guards
 status: enabled
-regex: `\b(if|unless|else|elsif|case|when|then|return|yield|break|next|redo|retry|begin|rescue|ensure|end|do|while|until|for)\b`
+regex: `\b(if|unless|else|elsif|case|when|in|then|return|yield|break|next|redo|retry|begin|rescue|ensure|end|do|while|until|for)\b`
 style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 211, 153, 0.12)"}
 
 ## interface

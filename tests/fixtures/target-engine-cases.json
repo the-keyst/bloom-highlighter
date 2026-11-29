@@ -1,0 +1,1932 @@
+[
+  {
+    "language": "astro",
+    "caseId": "debug-behavior",
+    "fileName": "Page.astro",
+    "source": "---\nif (!ready) throw new Error(\"missing\");\n---\n<main />",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "astro",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "astro",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "astro",
+    "caseId": "understand-component",
+    "source": "keyof",
+    "expectedPortion": "keyof",
+    "expectedSignal": {
+      "source": "category",
+      "key": "interface"
+    }
+  },
+  {
+    "language": "c",
+    "caseId": "debug-behavior",
+    "source": "assert",
+    "expectedPortion": "assert",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "c",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "c",
+    "caseId": "review-side-effects",
+    "source": "free(ptr)",
+    "expectedPortion": "free(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "c",
+    "caseId": "understand-component",
+    "source": "struct",
+    "expectedPortion": "struct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "clojure",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "clojure",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "clojure",
+    "caseId": "review-side-effects",
+    "source": "eval",
+    "expectedPortion": "eval",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "clojure",
+    "caseId": "understand-component",
+    "source": "ns",
+    "expectedPortion": "ns",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "coffeescript",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "coffeescript",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "coffeescript",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "coffeescript",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "cpp",
+    "caseId": "debug-behavior",
+    "source": "void load() { if (!ready) throw Error(); }",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "cpp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "cpp",
+    "caseId": "review-side-effects",
+    "source": "reinterpret_cast",
+    "expectedPortion": "reinterpret_cast",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "cpp",
+    "caseId": "understand-component",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "csharp",
+    "caseId": "debug-behavior",
+    "source": "throw",
+    "expectedPortion": "throw",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "csharp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "csharp",
+    "caseId": "review-side-effects",
+    "source": "unsafe",
+    "expectedPortion": "unsafe",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "csharp",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "cuda-cpp",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "cuda-cpp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "cuda-cpp",
+    "caseId": "review-side-effects",
+    "source": "cudaFree(ptr)",
+    "expectedPortion": "cudaFree(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "cuda-cpp",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "d",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "d",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "d",
+    "caseId": "review-side-effects",
+    "source": "cast",
+    "expectedPortion": "cast",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "d",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "dart",
+    "caseId": "debug-behavior",
+    "source": "void load() { if (!ready) throw StateError('missing'); }",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "dart",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "dart",
+    "caseId": "review-side-effects",
+    "source": "class Counter {\n  int value = 0;\n  void increment() {\n    value += 1;\n  }\n}",
+    "expectedPortion": "value += 1",
+    "expectedSignal": {
+      "source": "category",
+      "key": "mutation"
+    }
+  },
+  {
+    "language": "dart",
+    "caseId": "understand-component",
+    "source": "abstract",
+    "expectedPortion": "abstract",
+    "expectedSignal": {
+      "source": "category",
+      "key": "interface"
+    }
+  },
+  {
+    "language": "elixir",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "elixir",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "elixir",
+    "caseId": "review-side-effects",
+    "source": "System.cmd(command)",
+    "expectedPortion": "System.cmd(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "elixir",
+    "caseId": "understand-component",
+    "source": "defmodule",
+    "expectedPortion": "defmodule",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "erlang",
+    "caseId": "debug-behavior",
+    "source": "case",
+    "expectedPortion": "case",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "erlang",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "erlang",
+    "caseId": "review-side-effects",
+    "source": "os:cmd(command)",
+    "expectedPortion": "os:cmd(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "erlang",
+    "caseId": "understand-component",
+    "source": "module",
+    "expectedPortion": "module",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "fsharp",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "fsharp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "fsharp",
+    "caseId": "review-side-effects",
+    "source": "NativePtr",
+    "expectedPortion": "NativePtr",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "fsharp",
+    "caseId": "understand-component",
+    "source": "module",
+    "expectedPortion": "module",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "generic",
+    "caseId": "debug-behavior",
+    "source": "if (failed) throw error;",
+    "expectedPortion": "if (failed)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "generic",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "generic",
+    "caseId": "review-side-effects",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "generic",
+    "caseId": "understand-component",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "glsl",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "glsl",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "glsl",
+    "caseId": "review-side-effects",
+    "source": "imageStore",
+    "expectedPortion": "imageStore",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "glsl",
+    "caseId": "understand-component",
+    "source": "struct",
+    "expectedPortion": "struct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "go",
+    "caseId": "debug-behavior",
+    "source": "panic",
+    "expectedPortion": "panic",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "go",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "go",
+    "caseId": "review-side-effects",
+    "source": "unsafe.Pointer(ptr)",
+    "expectedPortion": "unsafe.Pointer(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "go",
+    "caseId": "understand-component",
+    "source": "package",
+    "expectedPortion": "package",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "groovy",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "groovy",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "groovy",
+    "caseId": "review-side-effects",
+    "source": "execute()",
+    "expectedPortion": "execute()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "groovy",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "haskell",
+    "caseId": "debug-behavior",
+    "source": "error",
+    "expectedPortion": "error",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "haskell",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "haskell",
+    "caseId": "review-side-effects",
+    "source": "unsafePerformIO",
+    "expectedPortion": "unsafePerformIO",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "haskell",
+    "caseId": "understand-component",
+    "source": "module",
+    "expectedPortion": "module",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "hlsl",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "hlsl",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "hlsl",
+    "caseId": "review-side-effects",
+    "source": "InterlockedAdd",
+    "expectedPortion": "InterlockedAdd",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "hlsl",
+    "caseId": "understand-component",
+    "source": "struct",
+    "expectedPortion": "struct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "java",
+    "caseId": "debug-behavior",
+    "source": "class OrderService {\n  Order load(String id) {\n    if (id == null) throw new IllegalArgumentException();\n    return repository.find(id);\n  }\n}",
+    "expectedPortion": "if (id == null)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "java",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "java",
+    "caseId": "review-side-effects",
+    "source": "Runtime.getRuntime().exec(command)",
+    "expectedPortion": "Runtime.getRuntime().exec(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "java",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "javascript",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "javascript",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "javascript",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "javascript",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "javascriptreact",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "javascriptreact",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "javascriptreact",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "javascriptreact",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "julia",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "julia",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "julia",
+    "caseId": "review-side-effects",
+    "source": "unsafe_load(ptr)",
+    "expectedPortion": "unsafe_load(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "julia",
+    "caseId": "understand-component",
+    "source": "module",
+    "expectedPortion": "module",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "kotlin",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "kotlin",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "kotlin",
+    "caseId": "review-side-effects",
+    "source": "exec(command)",
+    "expectedPortion": "exec(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "kotlin",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "lisp",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "lisp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "lisp",
+    "caseId": "review-side-effects",
+    "source": "eval",
+    "expectedPortion": "eval",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "lisp",
+    "caseId": "understand-component",
+    "source": "defpackage",
+    "expectedPortion": "defpackage",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "lua",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "lua",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "lua",
+    "caseId": "review-side-effects",
+    "source": "os.execute(command)",
+    "expectedPortion": "os.execute(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "lua",
+    "caseId": "understand-component",
+    "source": "function",
+    "expectedPortion": "function",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "matlab",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "matlab",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "matlab",
+    "caseId": "review-side-effects",
+    "source": "delete(path)",
+    "expectedPortion": "delete(path)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "matlab",
+    "caseId": "understand-component",
+    "source": "function",
+    "expectedPortion": "function",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "objective-c",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "objective-c",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "objective-c",
+    "caseId": "review-side-effects",
+    "source": "free(ptr)",
+    "expectedPortion": "free(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "objective-c",
+    "caseId": "understand-component",
+    "source": "interface",
+    "expectedPortion": "interface",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "objective-cpp",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "objective-cpp",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "objective-cpp",
+    "caseId": "review-side-effects",
+    "source": "reinterpret_cast",
+    "expectedPortion": "reinterpret_cast",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "objective-cpp",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "ocaml",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "ocaml",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "ocaml",
+    "caseId": "review-side-effects",
+    "source": "Obj.magic value",
+    "expectedPortion": "Obj.magic value",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "ocaml",
+    "caseId": "understand-component",
+    "source": "module",
+    "expectedPortion": "module",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "perl",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "perl",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "perl",
+    "caseId": "review-side-effects",
+    "source": "eval",
+    "expectedPortion": "eval",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "perl",
+    "caseId": "understand-component",
+    "source": "package",
+    "expectedPortion": "package",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "php",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "php",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "php",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "php",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "powershell",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "powershell",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "powershell",
+    "caseId": "review-side-effects",
+    "source": "Remove-Item",
+    "expectedPortion": "Remove-Item",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "powershell",
+    "caseId": "understand-component",
+    "source": "function",
+    "expectedPortion": "function",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "python",
+    "caseId": "debug-behavior",
+    "source": "def load():\n    if not ready:\n        raise ValueError(\"missing\")",
+    "expectedPortion": "if not ready",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "python",
+    "fileName": "routes.py",
+    "caseId": "trace-request",
+    "source": "from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/users/{user_id}\")\nasync def get_user(user_id: int):\n    if user_id < 1:\n        raise ValueError(\"invalid id\")\n    return await users.get(user_id)",
+    "expectedPortion": "@app.get",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "route"
+    }
+  },
+  {
+    "language": "python",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "python",
+    "caseId": "understand-component",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "r",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "r",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "r",
+    "caseId": "review-side-effects",
+    "source": "system(command)",
+    "expectedPortion": "system(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "r",
+    "caseId": "understand-component",
+    "source": "function",
+    "expectedPortion": "function",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "razor",
+    "caseId": "debug-behavior",
+    "source": "throw",
+    "expectedPortion": "throw",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "razor",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "razor",
+    "caseId": "review-side-effects",
+    "source": "unsafe",
+    "expectedPortion": "unsafe",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "razor",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "ruby",
+    "caseId": "debug-behavior",
+    "source": "def load\n  raise Error unless ready\nend",
+    "expectedPortion": "unless ready",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "ruby",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "ruby",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "ruby",
+    "caseId": "understand-component",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "rust",
+    "caseId": "debug-behavior",
+    "source": "fn get_user(id: Option<u64>) -> Result<User, Error> {\n  let id = id.ok_or(Error::Missing)?;\n  Ok(db::find(id)?)\n}",
+    "expectedPortion": "ok_or(Error::Missing)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "rust",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "rust",
+    "caseId": "review-side-effects",
+    "source": "unsafe",
+    "expectedPortion": "unsafe",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "rust",
+    "caseId": "understand-component",
+    "source": "struct",
+    "expectedPortion": "struct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "scala",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "scala",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "scala",
+    "caseId": "review-side-effects",
+    "source": "exec(command)",
+    "expectedPortion": "exec(command)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "scala",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "scheme",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "scheme",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "scheme",
+    "caseId": "review-side-effects",
+    "source": "eval",
+    "expectedPortion": "eval",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "scheme",
+    "caseId": "understand-component",
+    "source": "define",
+    "expectedPortion": "define",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "shellscript",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "shellscript",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "shellscript",
+    "caseId": "review-side-effects",
+    "source": "rm",
+    "expectedPortion": "rm",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "shellscript",
+    "caseId": "understand-component",
+    "source": "function",
+    "expectedPortion": "function",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "solidity",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "solidity",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "solidity",
+    "caseId": "review-side-effects",
+    "source": "selfdestruct",
+    "expectedPortion": "selfdestruct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "solidity",
+    "caseId": "understand-component",
+    "source": "contract",
+    "expectedPortion": "contract",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "sql",
+    "caseId": "debug-behavior",
+    "source": "RAISE",
+    "expectedPortion": "RAISE",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "sql",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "sql",
+    "caseId": "review-side-effects",
+    "source": "UPDATE accounts\nSET balance = balance - 10\nWHERE id = 42;",
+    "expectedPortion": "balance = balance - 10",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "mutation"
+    }
+  },
+  {
+    "language": "sql",
+    "caseId": "understand-component",
+    "source": "CREATE",
+    "expectedPortion": "CREATE",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "svelte",
+    "caseId": "debug-behavior",
+    "fileName": "Counter.svelte",
+    "source": "<script>\nfunction load() { if (!ready) throw new Error(\"missing\"); count += 1; }\n</script>",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "svelte",
+    "caseId": "trace-request",
+    "fileName": "Counter.svelte",
+    "source": "<script>\nlet count = 0;\nfunction save() { count += 1; fetchData(); }\n</script>\n<button on:click={save}>{count}</button>",
+    "expectedPortion": "function save()",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "handler"
+    }
+  },
+  {
+    "language": "svelte",
+    "caseId": "review-side-effects",
+    "fileName": "Counter.svelte",
+    "source": "<script>\nlet count = 0;\nfunction save() { count += 1; fetchData(); }\n</script>\n<button on:click={save}>{count}</button>",
+    "expectedPortion": "count += 1",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "mutation"
+    }
+  },
+  {
+    "language": "svelte",
+    "fileName": "Counter.svelte",
+    "caseId": "understand-component",
+    "source": "<script>\n  let count = $state(0);\n  function increment() { count += 1; }\n</script>\n<button onclick={increment}>{count}</button>",
+    "expectedPortion": "function increment()",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "function"
+    }
+  },
+  {
+    "language": "swift",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "swift",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "swift",
+    "caseId": "review-side-effects",
+    "source": "unsafeBitCast(value)",
+    "expectedPortion": "unsafeBitCast(value)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "swift",
+    "caseId": "understand-component",
+    "source": "class",
+    "expectedPortion": "class",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "typescript",
+    "caseId": "debug-behavior",
+    "source": "function load() { if (!ready) throw new Error(\"missing\"); }",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "typescript",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "typescript",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "typescript",
+    "caseId": "understand-component",
+    "source": "keyof",
+    "expectedPortion": "keyof",
+    "expectedSignal": {
+      "source": "category",
+      "key": "interface"
+    }
+  },
+  {
+    "language": "typescriptreact",
+    "caseId": "debug-behavior",
+    "source": "function load() { if (!ready) throw new Error(\"missing\"); }",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "typescriptreact",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "typescriptreact",
+    "caseId": "review-side-effects",
+    "source": "eval(code)",
+    "expectedPortion": "eval(code)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "typescriptreact",
+    "caseId": "understand-component",
+    "source": "keyof",
+    "expectedPortion": "keyof",
+    "expectedSignal": {
+      "source": "category",
+      "key": "interface"
+    }
+  },
+  {
+    "language": "vue",
+    "caseId": "debug-behavior",
+    "fileName": "Page.vue",
+    "source": "<script setup>\nfunction load() { if (!ready) throw new Error(\"missing\"); }\n</script>",
+    "expectedPortion": "if (!ready)",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "vue",
+    "caseId": "trace-request",
+    "fileName": "Page.vue",
+    "source": "<template><button @click=\"save\">Save</button></template>\n<script setup>\nconst count = ref(0);\nfunction save() { count.value += 1; fetchData(); }\n</script>",
+    "expectedPortion": "function save()",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "handler"
+    }
+  },
+  {
+    "language": "vue",
+    "caseId": "review-side-effects",
+    "fileName": "Page.vue",
+    "source": "<template><button @click=\"save\">Save</button></template>\n<script setup>\nconst count = ref(0);\nfunction save() { count.value += 1; fetchData(); }\n</script>",
+    "expectedPortion": "count.value += 1",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "mutation"
+    }
+  },
+  {
+    "language": "vue",
+    "fileName": "UserCard.vue",
+    "caseId": "understand-component",
+    "source": "<template>\n  <UserBadge :user=\"user\" />\n  <button @click=\"save\">Save</button>\n</template>\n<script setup>\nconst save = () => { count.value += 1; };\n</script>",
+    "expectedPortion": "UserBadge",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "component"
+    }
+  },
+  {
+    "language": "zig",
+    "caseId": "debug-behavior",
+    "source": "if",
+    "expectedPortion": "if",
+    "expectedSignal": {
+      "source": "category",
+      "key": "guards"
+    }
+  },
+  {
+    "language": "zig",
+    "caseId": "trace-request",
+    "source": "render()",
+    "expectedPortion": "render()",
+    "expectedSignal": {
+      "source": "category",
+      "key": "functions"
+    }
+  },
+  {
+    "language": "zig",
+    "caseId": "review-side-effects",
+    "source": "@ptrCast(ptr)",
+    "expectedPortion": "@ptrCast(ptr)",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "zig",
+    "caseId": "understand-component",
+    "source": "struct",
+    "expectedPortion": "struct",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  }
+]

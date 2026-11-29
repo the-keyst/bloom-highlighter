@@ -22,7 +22,8 @@ style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 2
 
 ## interface
 status: enabled
-regex: `\b(abstract|interface|implements|typedef|factory|Function)\b`
+regex: `\b(abstract|interface|implements|typedef|factory|Function|base|sealed)\b`
+examples: ["abstract","interface","base","sealed"]
 style: {"color": "#fbbf24", "fontWeight": "bold", "backgroundColor": "rgba(251, 191, 36, 0.15)", "textDecoration": "underline solid rgba(251, 191, 36, 0.4) 2px"}
 
 ## native

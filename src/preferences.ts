@@ -6,6 +6,7 @@ export interface LanguagePreferences {
     dangerousEmphasis?: boolean;
     categories?: Partial<Record<OperationalKey, boolean>>;
     colors?: Partial<Record<OperationalKey, string>>;
+    lightColors?: Partial<Record<OperationalKey, string>>;
 }
 export function preferencesFor(document: vscode.TextDocument): LanguagePreferences {
     const all = vscode.workspace.getConfiguration('bloom', document.uri)
@@ -21,6 +22,10 @@ export function categoryEnabled(document: vscode.TextDocument, key: OperationalK
 }
 export function categoryColor(document: vscode.TextDocument, key: OperationalKey): string | undefined {
     const color = preferencesFor(document).colors?.[key];
+    return typeof color === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(color) ? color : undefined;
+}
+export function categoryLightColor(document: vscode.TextDocument, key: OperationalKey): string | undefined {
+    const color = preferencesFor(document).lightColors?.[key];
     return typeof color === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(color) ? color : undefined;
 }
 /** Capture the originating file before opening a picker; edits affect all files of its language. */

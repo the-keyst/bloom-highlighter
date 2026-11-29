@@ -5,13 +5,15 @@ import { CodeAnalysis, Span } from '../core/codeAnalysis';
 import { analyzeCode } from '../core/languageAnalysis';
 import { getDepthAnalysis } from '../core/depthTracker';
 import { categorySpans } from '../core/patternAnalysis';
-import { preferencesFor, highlightingEnabled, categoryEnabled, categoryColor } from '../preferences';
+import { preferencesFor, highlightingEnabled, categoryEnabled, categoryColor, categoryLightColor } from '../preferences';
+import { defaultCategoryColor, defaultColorTheme } from '../colorThemes';
 
 export enum ViewMode {
     Operational = 'operational',
     Interfaces = 'interfaces',
     Structural = 'structural',
-    Dangerous = 'dangerous'
+    Dangerous = 'dangerous',
+    Profile = 'profile'
 }
 
 interface DecorationSet {
@@ -36,10 +38,34 @@ interface PreparedSpans {
     layers?: SpanIndex[];
 }
 
-const lightColors: Record<OperationalKey, string> = {
-    alert: '#b42342', logic: '#006875', mutation: '#9b4900', guards: '#126741',
-    interface: '#765500', native: '#006891', prototype: '#5541a5', structural: '#a32771',
-    anchor: '#333333', internal: '#7535a5', danger: '#b42318', functions: '#765500'
+const rgbFromHex = (value: string): [number, number, number] | undefined => {
+    const hex = value.slice(1);
+    if (!/^(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(hex)) return undefined;
+    const normalized = hex.length === 3 || hex.length === 4 ?
+        [...hex.slice(0, 3)].map(part => part + part).join('') : hex.slice(0, 6);
+    return [0, 2, 4].map(index => parseInt(normalized.slice(index, index + 2), 16)) as [number, number, number];
+};
+
+const recolorRgbValues = (value: string, from: [number, number, number], to: [number, number, number]): string =>
+    value.replace(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*[\d.]+\s*)?\)/gi,
+        (match, red: string, green: string, blue: string, alpha: string | undefined) => {
+            if (Number(red) !== from[0] || Number(green) !== from[1] || Number(blue) !== from[2]) return match;
+            return alpha ? `rgba(${to.join(', ')}, ${alpha.trim().replace(/^,/, '').trim()})` : `rgb(${to.join(', ')})`;
+        });
+
+const recolorStyle = (style: vscode.DecorationRenderOptions, fromColor: string | undefined, color: string):
+    vscode.DecorationRenderOptions => {
+    const from = fromColor && rgbFromHex(fromColor);
+    const to = rgbFromHex(color);
+    if (!from || !to) return { ...style, color };
+    const result = { ...style, color };
+    for (const property of ['backgroundColor', 'textDecoration', 'outline', 'outlineColor'] as const) {
+        const value = result[property];
+        if (typeof value !== 'string') continue;
+        const fromHex = new RegExp(fromColor!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        result[property] = recolorRgbValues(value.replace(fromHex, color), from, to);
+    }
+    return result;
 };
 
 export class BloomPainter {
@@ -54,15 +80,24 @@ export class BloomPainter {
     private allCategoryDecorations = new Set<vscode.TextEditorDecorationType>();
     private disposed = false;
     private currentMode = ViewMode.Operational;
+    private profileName?: string;
+    private profileCategories: OperationalKey[] = [];
 
     constructor() { this.updateBlockDecorations(); }
 
     public get mode(): ViewMode { return this.currentMode; }
     public get categories(): OperationalKey[] { return this.visibleKeys(); }
+    public get activeStudyName(): string | undefined { return this.profileName; }
 
     private decorationsFor(schema: LanguageSchema, document: vscode.TextDocument): DecorationSet {
-        const strong = this.currentMode === ViewMode.Dangerous && preferencesFor(document).dangerousEmphasis === true;
-        const colors = JSON.stringify({ colors: preferencesFor(document).colors ?? {}, strong });
+        const strongDanger = this.currentMode === ViewMode.Dangerous ||
+            (this.currentMode === ViewMode.Profile && this.profileCategories.includes('danger'));
+        const strong = strongDanger && preferencesFor(document).dangerousEmphasis === true;
+        const colors = JSON.stringify({
+            colors: preferencesFor(document).colors ?? {},
+            lightColors: preferencesFor(document).lightColors ?? {},
+            strong
+        });
         const styleKey = `${document.languageId}:${colors}`;
         const existing = this.languageDecorations.get(styleKey);
         if (existing?.schema === schema && existing.colors === colors) return existing;
@@ -70,14 +105,14 @@ export class BloomPainter {
         const decorations = new Map<OperationalKey, vscode.TextEditorDecorationType>();
         for (const [category, mapping] of Object.entries(schema.mapping)) {
             const key = category as OperationalKey;
-            const color = categoryColor(document, key);
+            const color = categoryColor(document, key) ?? defaultCategoryColor(key, mapping.style.color);
+            const lightColor = categoryLightColor(document, key) ?? defaultColorTheme.lightColors[key];
             decorations.set(key, vscode.window.createTextEditorDecorationType({
-                ...mapping.style,
-                ...(color ? { color } : {}),
+                ...recolorStyle(mapping.style, typeof mapping.style.color === 'string' ? mapping.style.color : undefined, color),
                 ...(key === 'danger' && strong ? { fontWeight: '900', textDecoration: 'underline' } : {}),
                 border: undefined,
                 borderRadius: undefined,
-                light: { color: color ?? lightColors[key], backgroundColor: 'transparent' },
+                light: { color: lightColor, backgroundColor: 'transparent' },
                 rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
             }));
         }
@@ -90,7 +125,8 @@ export class BloomPainter {
     private updateBlockDecorations(): void {
         const existing = this.blockSets.get(this.currentMode);
         if (existing) { this.blockDecorations = existing; return; }
-        const hue = this.currentMode === ViewMode.Operational ? 180 : this.currentMode === ViewMode.Interfaces ? 45 : 320;
+        const hue = this.currentMode === ViewMode.Operational ? 180 :
+            this.currentMode === ViewMode.Interfaces ? 45 : this.currentMode === ViewMode.Profile ? 210 : 320;
         this.blockDecorations = [0, 20, 40, 60].map(shift => vscode.window.createTextEditorDecorationType({
             backgroundColor: `hsla(${(hue + shift) % 360}, 60%, 50%, 0.05)`,
             isWholeLine: false,
@@ -102,11 +138,23 @@ export class BloomPainter {
     public setMode(mode: ViewMode, refresh = true): void {
         if (this.disposed) return;
         this.currentMode = mode;
+        this.profileName = undefined;
+        this.profileCategories = [];
+        this.updateBlockDecorations();
+        if (refresh) vscode.window.visibleTextEditors.forEach(editor => this.update(editor, true));
+    }
+
+    public setStudyProfile(name: string, categories: readonly OperationalKey[], refresh = true): void {
+        if (this.disposed) return;
+        this.currentMode = ViewMode.Profile;
+        this.profileName = name;
+        this.profileCategories = [...new Set(categories)];
         this.updateBlockDecorations();
         if (refresh) vscode.window.visibleTextEditors.forEach(editor => this.update(editor, true));
     }
 
     private visibleKeys(): OperationalKey[] {
+        if (this.currentMode === ViewMode.Profile) return this.profileCategories;
         if (this.currentMode === ViewMode.Dangerous) return ['danger'];
         if (this.currentMode === ViewMode.Interfaces) return ['alert', 'interface', 'native', 'prototype', 'functions'];
         if (this.currentMode === ViewMode.Structural) return ['alert', 'structural', 'anchor', 'internal'];
@@ -132,7 +180,8 @@ export class BloomPainter {
         if (!highlightingEnabled(editor.document)) return 'Bloom: Off';
         if (editor.document.getText().length > config.get('maxFileSize', 500000)) return 'Bloom: Large file';
         const analysis = this.cache.get(editor.document)?.analysis;
-        const mode = this.currentMode.charAt(0).toUpperCase() + this.currentMode.slice(1);
+        const mode = this.currentMode === ViewMode.Profile ? `Profile · ${this.profileName}` :
+            this.currentMode.charAt(0).toUpperCase() + this.currentMode.slice(1);
         return `Bloom: ${mode}${analysis?.frameworks.length ? ' ? ' + analysis.frameworks.join(', ') : ''}`;
     }
 
@@ -185,7 +234,9 @@ export class BloomPainter {
             }
             return [...clipped.values()].map(rangeOf);
         };
-        const chosenOpacity = this.currentMode === ViewMode.Dangerous && preferencesFor(document).dangerousEmphasis === true ?
+        const dangerousFocus = this.currentMode === ViewMode.Dangerous ||
+            (this.currentMode === ViewMode.Profile && this.profileCategories.includes('danger'));
+        const chosenOpacity = dangerousFocus && preferencesFor(document).dangerousEmphasis === true ?
             Math.min(0.4, config.get('dimOpacity', 0.65)) : config.get('dimOpacity', 0.65);
         const opacity = Math.round(Math.min(1, Math.max(0.2, chosenOpacity)) * 100) / 100;
         if (opacity < 1) {
@@ -198,7 +249,12 @@ export class BloomPainter {
             next.set(dimmer, clippedRanges(indexed.noise));
         }
         // Structural emphasis belongs to declarations, not a wash over every scope body.
-        if (this.currentMode !== ViewMode.Structural && this.currentMode !== ViewMode.Dangerous) {
+        const structuralFocus = this.currentMode === ViewMode.Structural ||
+            (this.currentMode === ViewMode.Profile && this.profileCategories.includes('structural'));
+        const dangerousOnly = this.currentMode === ViewMode.Dangerous ||
+            (this.currentMode === ViewMode.Profile && this.profileCategories.length > 0 &&
+                this.profileCategories.every(category => category === 'danger'));
+        if (!structuralFocus && !dangerousOnly) {
             indexed.layers ??= getDepthAnalysis(document, analysis).layers.map(ranges => makeSpanIndex(
                 ranges.map(range => ({ start: document.offsetAt(range.start), end: document.offsetAt(range.end) }))));
             indexed.layers.forEach((spans, index) => next.set(this.blockDecorations[index], clippedRanges(spans)));

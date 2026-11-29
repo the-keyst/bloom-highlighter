@@ -34,9 +34,9 @@ Examples from framework and language samples:
 | **Structural** | [Vue counter](samples/frameworks/Counter.vue) | [Java task queue](samples/languages/TaskQueue.java) | Imports, classes, declarations and stable values. |
 | **Dangerous** | [Flutter counter](samples/frameworks/Counter.dart) | [Python task queue](samples/languages/task_queue.py) | Review cues include process execution, deletion and dynamic evaluation. For example, Python `subprocess.run(command)` is highlighted; this is a lexical cue, not a security finding. |
 
-![Indented JavaScript and Python task runner examples showing Operational, Interfaces, Structural and Dangerous highlighting](media/store/bloom-javascript-views.svg)
+![Indented JavaScript and Python task runner examples showing Operational, Interfaces, Structural and Dangerous highlighting](media/store/bloom-javascript-views.png)
 
-Open the Bloom icon in the Activity Bar and select one of the four view buttons. Below the divider, adjust dimming, timing and other settings. Expand **Categories and colors** to change category switches or colors for the current language.
+Open the Bloom icon in the Activity Bar and choose one of the four icon-guided view buttons. **Language recipes** offer focused starting points for the current language, such as control flow, types and side effects. **Guide me through this file** recommends code portions for a case such as debugging behavior or tracing a request. Choose **Create profile** to combine categories into a named study profile; saved profiles can be applied, edited or deleted, and the active selection is remembered for the workspace. **Adjustments** is collapsed by default and includes color themes, dimming, timing and other settings. Built-in and globally saved themes apply a complete palette per language; **Manual categories** keeps individual switches and colors editable. See the [study profile guide](docs/STUDY_PROFILES.md) and [usage guide](docs/USAGE.md) for details.
 
 ## Get started
 
@@ -48,12 +48,12 @@ Bloom is a reading aid: lexical rules can be approximate, and Dangerous highligh
 
 Tags: syntax highlighting, code reading, functions, Dart, Flutter, JavaScript, TypeScript, React, Vue, Svelte.
 
-[Usage](docs/USAGE.md) · [Improvements](docs/IMPROVEMENTS.md) · [Contributing](CONTRIBUTING.md)
+[Usage](docs/USAGE.md) · [Study profiles](docs/STUDY_PROFILES.md) · [Improvements](docs/IMPROVEMENTS.md) · [Contributing](CONTRIBUTING.md)
 
 The language independent analysis model and current framework recognition levels are documented in [Shared construct analysis](docs/CONSTRUCTS.md).
 
 
-Four view buttons sit at the top of the Bloom sidebar. **Adjustments** and **Manual categories** follow below dividers, with language controls, dimming, timing, framework cues and category colors.
+Four view buttons sit at the top of the Bloom sidebar. **Adjustments** is grouped in a collapsed dropdown and includes color themes, language controls, dimming, timing and framework cues. **Manual categories** keeps category switches and individual colors accessible.
 View switching is instant by default (`bloom.speed: 0`). If you configure a delay,
 Bloom keeps the previous highlights visible until their replacements are ready.
 Scrolling reuses analyzed category spans and scope layers; unchanged decoration

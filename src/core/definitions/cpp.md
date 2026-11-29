@@ -17,12 +17,12 @@ style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontW
 
 ## guards
 status: enabled
-regex: `\b(if|else|switch|case|default|for|while|do|return|break|continue|goto|try|catch|throw)\b`
+regex: `\b(if|else|switch|case|default|for|while|do|return|break|continue|goto|try|catch|throw|co_await|co_return|co_yield)\b`
 style: {"color": "#34d399", "fontWeight": "bold", "backgroundColor": "rgba(52, 211, 153, 0.12)"}
 
 ## interface
 status: enabled
-regex: `\b(struct|union|typedef|using|template|typename|virtual|override|explicit|abstract|interface)\b`
+regex: `\b(struct|union|typedef|using|template|typename|virtual|override|explicit|concept|requires)\b`
 style: {"color": "#fbbf24", "fontWeight": "bold", "backgroundColor": "rgba(251, 191, 36, 0.15)", "textDecoration": "underline solid rgba(251, 191, 36, 0.4) 2px"}
 
 ## native

@@ -4,7 +4,7 @@ import { parse as parseSvelte } from 'svelte/compiler';
 import { analyzeScript, CodeAnalysis, emptyAnalysis, mergeAnalysis } from './codeAnalysis';
 import { addConstruct } from './constructs';
 
-export function analyzeVue(text: string, fileName = ''): CodeAnalysis {
+export function analyzeVue(text: string, fileName = '', includeFrameworks = true): CodeAnalysis {
     const result = emptyAnalysis(text);
     result.frameworks = ['vue'];
     const { descriptor, errors } = parseSfc(text, { sourceMap: false, ignoreEmpty: false });
@@ -12,7 +12,7 @@ export function analyzeVue(text: string, fileName = ''): CodeAnalysis {
     for (const block of [descriptor.script, descriptor.scriptSetup]) {
         if (!block || block.src || (block.lang && !['js', 'ts', 'jsx', 'tsx'].includes(block.lang))) continue;
         mergeAnalysis(result, analyzeScript(block.content, /[jt]sx/.test(block.lang ?? ''),
-            block === descriptor.scriptSetup ? 'vue' : undefined, fileName), block.loc.start.offset);
+            block === descriptor.scriptSetup ? 'vue' : undefined, fileName, includeFrameworks), block.loc.start.offset);
     }
     const template = descriptor.template;
     if (!template || template.src || (template.lang && template.lang !== 'html')) return result;
@@ -21,7 +21,7 @@ export function analyzeVue(text: string, fileName = ''): CodeAnalysis {
     function visit(node: TemplateChildNode): void {
         if (node.type === NodeTypes.INTERPOLATION) {
             const expression = node.content;
-            mergeAnalysis(result, analyzeScript(expression.loc.source), offset + expression.loc.start.offset);
+            mergeAnalysis(result, analyzeScript(expression.loc.source, false, undefined, '', includeFrameworks), offset + expression.loc.start.offset);
         } else if (node.type === NodeTypes.ELEMENT) {
             const start = offset + node.loc.start.offset;
             const end = offset + node.loc.end.offset;
@@ -44,7 +44,7 @@ export function analyzeVue(text: string, fileName = ''): CodeAnalysis {
                 const construct = ['if', 'else', 'else-if', 'for', 'show'].includes(prop.name) ?
                     (prop.name === 'for' ? 'loop' : 'branch') : prop.name === 'on' ? 'handler' : 'component';
                 addConstruct(result, construct, directiveStart, directiveStart + (length < 0 ? prop.loc.source.length : length), 'framework', 'vue');
-                if (prop.exp) mergeAnalysis(result, analyzeScript(prop.exp.loc.source), offset + prop.exp.loc.start.offset);
+                if (prop.exp) mergeAnalysis(result, analyzeScript(prop.exp.loc.source, false, undefined, '', includeFrameworks), offset + prop.exp.loc.start.offset);
             }
             // Template scopes are separate from braces inside script expressions.
             if (!node.isSelfClosing) {
@@ -66,7 +66,7 @@ interface SvelteNode {
     [key: string]: unknown;
 }
 
-export function analyzeSvelte(text: string, fileName = ''): CodeAnalysis {
+export function analyzeSvelte(text: string, fileName = '', includeFrameworks = true): CodeAnalysis {
     const result = emptyAnalysis(text);
     result.frameworks = ['svelte'];
     try {
@@ -75,7 +75,7 @@ export function analyzeSvelte(text: string, fileName = ''): CodeAnalysis {
             if (!script) continue;
             const { start, end } = script.content as typeof script.content & { start?: number; end?: number };
             if (typeof start === 'number' && typeof end === 'number') {
-                mergeAnalysis(result, analyzeScript(text.slice(start, end), false, 'svelte', fileName), start);
+                mergeAnalysis(result, analyzeScript(text.slice(start, end), false, 'svelte', fileName, includeFrameworks), start);
             }
         }
         function visit(value: unknown): void {
@@ -118,7 +118,7 @@ export function analyzeSvelte(text: string, fileName = ''): CodeAnalysis {
                 if (['expression', 'test', 'key'].includes(key) && child && typeof child === 'object') {
                     const expression = child as SvelteNode;
                     if (typeof expression.start === 'number' && typeof expression.end === 'number') {
-                        mergeAnalysis(result, analyzeScript(text.slice(expression.start, expression.end)), expression.start);
+                        mergeAnalysis(result, analyzeScript(text.slice(expression.start, expression.end), false, undefined, '', includeFrameworks), expression.start);
                         continue;
                     }
                 }

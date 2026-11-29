@@ -3,18 +3,18 @@
 ## alert
 status: enabled
 regex: `(?<![\w$])(?:[rR][aA][iI][sS][eE]|[sS][iI][gG][nN][aA][lL]|[rR][oO][lL][lL][bB][aA][cC][kK])(?![\w$])`
-examples: ["==","!=","&&"]
+examples: ["RAISE","SIGNAL","ROLLBACK"]
 style: {"color": "#ff0055", "fontWeight": "900", "backgroundColor": "rgba(255, 0, 85, 0.15)", "textDecoration": "underline solid #ff0055 2px"}
 
 ## logic
 status: enabled
-regex: `===|!==|==|!=|&&|\|\||\?\?|<=|>=|[<>?:]|!(?!=)|(?<![\w$])(?:[aA][nN][dD]|[oO][rR]|[nN][oO][tT]|[aA][nN][dD]|[oO][rR]|[nN][oO][tT])(?![\w$])`
-examples: ["==","!=","&&"]
+regex: `<>|<=|>=|(?<![<>=!])=(?!=)|(?<![!])!=(?!=)|[<>]|(?<![\w$])(?:[aA][nN][dD]|[oO][rR]|[nN][oO][tT])(?![\w$])`
+examples: ["=","<>","AND"]
 style: {"color": "#00f2ff", "fontWeight": "bold", "backgroundColor": "rgba(0, 242, 255, 0.1)", "border": "1px solid rgba(0, 242, 255, 0.2)", "borderRadius": "2px"}
 
 ## mutation
 status: enabled
-regex: `\+\+|--|\*\*=|\?\?=|>>=|<<=|[+*/%&|^\-]=|(?<![=!<>])=(?![=>])|(?<![\w$])(?:[uU][pP][dD][aA][tT][eE]|[iI][nN][sS][eE][rR][tT]|[dD][eE][lL][eE][tT][eE]|[sS][eE][tT])(?![\w$])`
+regex: `(?<![=!?<>+\-*/%&|^])=(?![=>])|(?<![\w$])(?:[uU][pP][dD][aA][tT][eE]|[iI][nN][sS][eE][rR][tT]|[dD][eE][lL][eE][tT][eE]|[sS][eE][tT])(?![\w$])`
 examples: ["UPDATE","INSERT","DELETE","SET"]
 style: {"color": "#ff8c00", "backgroundColor": "rgba(255, 140, 0, 0.08)", "fontWeight": "600"}
 

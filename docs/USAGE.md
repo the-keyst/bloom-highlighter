@@ -4,7 +4,13 @@ In 0.13.1, **Interfaces** includes **Functions and calls**. Expand that category
 
 ## Sidebar controls
 
-Open the Bloom icon in the Activity Bar. Use the four buttons at the top to switch between Operational, Interfaces, Structural and Dangerous. A divider separates view selection from **Adjustments**, where you can reload definitions, enable or disable highlighting, change dimming and timing, and tune framework or danger emphasis. Expand **Categories and colors** below to switch individual categories or choose their colors for the current language.
+Open the Bloom icon in the Activity Bar. Use the four buttons at the top to switch between Operational, Interfaces, Structural and Dangerous. Expand the collapsed **Adjustments** dropdown to reload definitions, enable or disable highlighting, change dimming and timing, tune framework or danger emphasis, and manage color themes. Expand **Categories and colors** under **Manual categories** to switch individual categories or choose their colors for the current language.
+
+Use **Language recipes** for focused starting combinations, or choose **Create profile** to save a named category combination. Apply, edit or delete saved profiles from the sidebar. See [Study profiles and language recipes](STUDY_PROFILES.md) for the full workflow and persistence details.
+
+## Guided reading by case
+
+Select **Guide me through this file** and choose a task such as debugging surprising behavior, tracing a request, reviewing side effects or understanding a component. Bloom combines its local language/framework constructs with category matches to rank nearby code targets, marks the strongest match first, and explains the recognized clues before jumping to the selected lines. Analysis runs locally; no source code is sent to a model or service. This is a reading aid, not a complete semantic call graph, and unsupported or ambiguous constructs can still be missed.
 
 Choose **Dangerous** to focus on potentially risky operations such as process execution, deletion, dynamic evaluation and unsafe memory APIs. Turn **Strong danger focus** on under **Adjustments** for stronger emphasis and dimming. It defaults off. These are lexical review cues, not security findings: aliases and indirect calls may be missed, and legitimate calls may be highlighted.
 
@@ -49,6 +55,10 @@ For cross-language examples in Dart, Python, Go, Rust, Java and C#, see the [exa
 
 The sidebar shows the current language and selected view. Under **Manual categories**, each category shows whether it is active in that view, can be switched on or off, and can use a custom color. Baseline languages are identified as such; examples describe matching patterns rather than proving semantic meaning.
 
+Expand **Adjustments** to choose a color theme or tune dimming and timing. **Bloom Balanced** is the refined default palette; **Ocean Glass** offers a cooler alternative. Applying a theme replaces the complete palette for the current language, including coordinated light-editor colors and tinted accents. This avoids combining new foreground colors with stale category backgrounds.
+
+Use **Save current colors** to give the current language palette a name. Saved themes are available in every workspace and can be applied to another language; deleting one does not remove colors already applied to languages. Choose **Bloom palette defaults** to restore the refined default palette for the current language. Individual category colors remain editable under **Manual categories**; choose **Theme default** to clear an individual override, or enter a custom hex color.
+
 Click **Dimming** under **Adjustments** to choose No dimming (100%), Gentle (80%), Balanced (65%) or Strong (40%). Click **Timing** to toggle instant switching; click again to restore the previous delay. Changes apply through VS Code settings, using an existing folder override when present, otherwise workspace settings or user settings when no workspace is open.
 
 Use `bloom.speed: 0` for instant view switching. Start with `bloom.dimOpacity: 0.8` for gentle dimming, or use `1` to leave other code at normal opacity. Comments, literal strings, template prose and CSS are excluded from dimming. `bloom.frameworks: false` disables framework categories while preserving safe component parsing.
@@ -59,6 +69,6 @@ The selected view applies across visible editors; Bloom does not currently offer
 
 Try Bloom on a few comparable real tasks: locating a state change, understanding a component and reviewing a refactor. Record time to find the relevant code and any places you misread. Compare with Bloom toggled off, alternating which condition you try first. Keep the view and intensity that make your work easier; a highlight alone is not evidence of a bug or correctness.
 
-Future work could include cursor-scope focus, personal presets and cross-file framework resolution. These are possible improvements, not features shipped in 0.10.0.
+Future work could include cursor-scope focus and cross-file framework resolution. Study profiles and language recipes are available from the Bloom sidebar.
 
 See [installation](../INSTALL.md), [settings](../README.md#settings) and [release improvements](IMPROVEMENTS.md).

@@ -13,8 +13,13 @@ export class UniversalLoader {
     private static schemas = new Map<string, LanguageSchema>();
 
     public static loadStatic(schemas: Record<string, SerializedMapping>): void {
+        const entries = Object.entries(schemas);
+        if (!entries.length) throw new Error('No language definitions provided');
         const next = new Map<string, LanguageSchema>();
-        for (const [id, mapping] of Object.entries(schemas)) {
+        for (const [id, mapping] of entries) {
+            if (!mapping || typeof mapping !== 'object' || Array.isArray(mapping) || !Object.keys(mapping).length) {
+                throw new Error(`${id}: no enabled categories`);
+            }
             const parsed: LanguageSchema['mapping'] = {};
             for (const key of Object.keys(mapping) as OperationalKey[]) {
                 if (!categories.includes(key)) throw new Error(`${id}: unknown category ${key}`);

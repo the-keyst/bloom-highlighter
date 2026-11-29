@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100b1c">
-  <meta name="description" content="Bloom adds four focused code views to VS Code: Operational, Interfaces, Structural, and Dangerous.">
+  <meta name="description" content="Bloom adds four focused code views, language recipes and customizable study profiles to VS Code.">
   <title>Bloom — See the shape of your code</title>
   <link rel="icon" href="media/icons/icon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="picture-controls.css?v=11">
+  <link rel="stylesheet" href="picture-controls.css?v=12">
 </head>
 <body>
   <header class="topbar wrap">
@@ -22,10 +22,10 @@
       <div class="hero-copy">
         <h1>See the shape<br>of your <span>code.</span></h1>
         <p class="lede">Bloom gives your editor four ways to read the same code. Follow behavior, find interfaces, map structure, and spot risky operations.</p>
-        <div class="hero-actions"><a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a><a class="button secondary" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a></div>
+        <div class="hero-actions"><a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a><a class="button secondary" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.16.1.vsix">Download VSIX <span>↓</span></a></div>
         <div class="hero-meta"><span>✦ Works with VS Code 1.95+</span><span>⌘ 40+ language definitions</span></div>
       </div>
-      <div class="hero-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div><svg class="bloom-mark-large" viewBox="0 0 256 256" role="img" aria-label="Bloom logo animation: two colored shapes meet and reveal a white center"><rect class="mark-part-large mark-purple-large" x="54" y="54" width="108" height="108" rx="32"/><rect class="mark-part-large mark-gold-large" x="94" y="94" width="108" height="108" rx="32"/><path class="mark-center" d="M94 94h36a32 32 0 0 1 32 32v36h-36a32 32 0 0 1-32-32Z"/></svg><div class="floating-tag"><span class="tag-dot"></span> Bloom comes together</div></div>
+      <div class="hero-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div><svg class="bloom-mark-large" viewBox="0 0 100 100" role="img" aria-label="Bloom head and cog logo"><defs><linearGradient id="heroCogGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f2c14e"/><stop offset="100%" stop-color="#9b5de5"/></linearGradient><mask id="cogRingMask"><rect width="100" height="100" fill="white"/><circle cx="50" cy="50" r="19" fill="black"/></mask></defs><g transform="translate(100 0) scale(-1 1)"><g transform="translate(43 51) scale(.74) translate(-50 -50)"><g class="hero-cog" fill="url(#heroCogGrad)" mask="url(#cogRingMask)"><circle cx="50" cy="50" r="38"/><g id="gear-teeth"><path d="M45 4H55L57 14H43Z"/><path d="M45 4H55L57 14H43Z" transform="rotate(30 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(60 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(90 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(120 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(150 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(180 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(210 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(240 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(270 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(300 50 50)"/><path d="M45 4H55L57 14H43Z" transform="rotate(330 50 50)"/></g></g></g><circle cx="43" cy="51" r="22" fill="none" stroke="#1e1330" stroke-width="1.5" opacity=".45"/>            <g transform="translate(50 50) scale(1.1715) translate(-50 -50)"><path fill="#1e1330" d="M51 17C65 17 73 25 74 37L76 41L82 51C83 53 81 55 77 55L76 58C78 59 78 61 76 62C78 63 77 65 75 66L75 71C75 75 72 77 66 77L59 77L59 90L33 90C37 82 41 74 42 64C35 61 32 54 34 46C36 39 42 36 48 37L51 17Z"/><path fill="none" stroke="#362454" stroke-width="1.6" stroke-linecap="round" d="M42 44C38 44 37 50 39 55C40 58 43 58 44 55"/><path fill="none" stroke="#362454" stroke-width="1.4" stroke-linecap="round" d="M46 65C51 71 58 74 67 75"/><path fill="#f2c14e" d="M65 41.5Q69 40 71 42Q68.5 43.5 65 41.5Z"/></g></g></svg><div class="floating-tag"><span class="tag-dot"></span> Cognitive code views</div></div>
     </section>
 
     <section class="trust wrap"><span>BUILT FOR THE MOMENTS YOU NEED TO</span><b>trace behavior</b><i>✳</i><b>understand a codebase</b><i>✳</i><b>review a risky call</b></section>
@@ -56,7 +56,7 @@
     <section class="section example-section" id="without"><div class="wrap">
       <div class="section-heading"><div><div class="eyebrow">WITHOUT BLOOM</div><h2>Everything competes<br><span>for your attention.</span></h2></div><p>Follow a task from its queued state through confirmation and execution. The same realistic flow can be read by behavior, structure, boundaries, or operation risk.</p></div>
       <div class="compare" data-mode="plain">
-        <div class="compare-head" id="with"><div class="compare-controls"><div class="highlight-mode-buttons" role="group" aria-label="Choose one code view"><button class="highlight-mode active" data-view="plain" aria-pressed="true">Without Bloom</button><button class="highlight-mode view-structural" data-view="structural" aria-pressed="false">Structural</button><button class="highlight-mode view-interface" data-view="interface" aria-pressed="false">Interfaces</button><button class="highlight-mode view-operational" data-view="operational" aria-pressed="false">Operational</button><button class="highlight-mode view-dangerous" data-view="dangerous" aria-pressed="false">Dangerous</button></div><label class="compare-language-label" for="compare-language-select">Example language<select id="compare-language-select" aria-label="Choose comparison example language"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="go">Go</option><option value="rust">Rust</option><option value="lisp">Lisp</option><option value="solidity">Solidity</option></select></label></div><div class="compare-presentation-meta"><span class="compare-hint" aria-live="polite">All code has equal visual weight</span>        <div class="compare-presentation-controls"><span class="compare-presentation-state" id="compare-presentation-state">Auto · 1.75 sec/view</span><button class="compare-presentation-toggle" id="compare-presentation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic view presentation">Pause</button></div></div></div>
+        <div class="compare-head" id="with"><div class="compare-controls"><div class="highlight-mode-buttons" role="group" aria-label="Choose one code view"><button class="highlight-mode active" data-view="plain" aria-pressed="true">Without Bloom</button><button class="highlight-mode view-operational" data-view="operational" aria-pressed="false">Operational</button><button class="highlight-mode view-interface" data-view="interface" aria-pressed="false">Interfaces</button><button class="highlight-mode view-structural" data-view="structural" aria-pressed="false">Structural</button><button class="highlight-mode view-dangerous" data-view="dangerous" aria-pressed="false">Dangerous</button></div><label class="compare-language-label" for="compare-language-select">Example language<select id="compare-language-select" aria-label="Choose comparison example language"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="go">Go</option><option value="rust">Rust</option><option value="lisp">Lisp</option><option value="solidity">Solidity</option></select></label></div><div class="compare-presentation-meta"><span class="compare-hint" aria-live="polite">All code has equal visual weight</span>        <div class="compare-presentation-controls"><span class="compare-presentation-state" id="compare-presentation-state">Auto · 1.75 sec/view</span><button class="compare-presentation-toggle" id="compare-presentation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic view presentation">Pause</button></div></div></div>
         <div class="editor">
           <div class="editor-bar"><span class="traffic"><i></i><i></i><i></i></span><span id="compare-file">task_runner.py</span><span class="editor-lang" id="compare-language">PYTHON · 32 LINES</span></div>
           <div class="comparison-code-frame" id="comparison-code-frame">
@@ -107,7 +107,7 @@
         <div><h2 id="extension-showcase-title">Bloom, <span>right where you read code.</span></h2></div>
         <div class="extension-showcase-copy">
           <div class="eyebrow">REAL LANGUAGE + FRAMEWORK EXAMPLES</div>
-          <p>Choose a view in the Bloom sidebar. Your code stays in place while Bloom shifts focus to the cues that matter for the task.</p>
+          <p>Choose a view, a language recipe, or a saved study profile in the Bloom sidebar. Your code stays in place while Bloom shifts focus to the cues that matter for the task.</p>
         </div>
       </div>
       <figure class="extension-ui" aria-labelledby="extension-ui-caption">
@@ -153,24 +153,39 @@
             <div class="extension-sidebar-title"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span><small>CODE VIEWS</small><span class="extension-sidebar-menu" aria-hidden="true">···</span></div>
             <h3>Highlight view</h3>
             <div class="extension-view-list">
-              <div class="extension-view active"><strong>Operational</strong><small>Decisions, flow and writes</small></div>
+              <div class="extension-view"><strong>Operational</strong><small>Decisions, flow and writes</small></div>
               <div class="extension-view"><strong>Interfaces</strong><small>Calls and composition</small></div>
               <div class="extension-view"><strong>Structural</strong><small>Declarations and scopes</small></div>
               <div class="extension-view"><strong>Dangerous</strong><small>Potentially risky operations</small></div>
             </div>
-            <div class="extension-language-status"><strong>Python</strong><span>Dedicated patterns</span><small><i></i> Highlighting on</small></div>
-            <h3 class="extension-adjustments-title">Adjustments</h3>
-            <div class="extension-settings">
+            <div class="extension-language-status"><strong>Python</strong><span>Dedicated patterns</span><small><i></i> Study: Async control flow</small></div>
+            <h3 class="extension-study-heading">Language recipes</h3>
+            <div class="extension-recipe-grid">
+              <div class="extension-recipe"><span class="extension-recipe-icon" aria-hidden="true">↗</span><span><strong>Control flow</strong><small>Conditions and exits</small></span></div>
+              <div class="extension-recipe"><span class="extension-recipe-icon" aria-hidden="true">T</span><span><strong>Types and contracts</strong><small>APIs and declarations</small></span></div>
+              <div class="extension-recipe"><span class="extension-recipe-icon" aria-hidden="true">ϟ</span><span><strong>Side effects</strong><small>Writes and risk cues</small></span></div>
+              <div class="extension-recipe"><span class="extension-recipe-icon" aria-hidden="true">◇</span><span><strong>Program structure</strong><small>Modules and values</small></span></div>
+            </div>
+            <h3 class="extension-study-heading">Study profiles</h3>
+            <div class="extension-profile-card active"><strong>Async control flow</strong><small>Conditions · writes · lifecycle</small></div>
+            <div class="extension-create-profile"><span aria-hidden="true">+</span> Create profile</div>
+            <h3 class="extension-study-heading">Guided reading</h3>
+            <div class="extension-guide-card"><strong>Guide me through this file</strong><small>Choose a case for a recommended reading trail</small></div>
+            <details class="extension-adjustments">
+              <summary class="extension-adjustments-title">Adjustments <small>Bloom Balanced</small></summary>
+              <div class="extension-settings">
+              <div class="extension-setting"><span>Color theme</span><strong>Bloom Balanced</strong></div>
               <div class="extension-setting"><span>This language</span><strong>On</strong></div>
               <div class="extension-setting"><span>Highlighting</span><strong>On</strong></div>
               <div class="extension-setting"><span>Dimming</span><strong>65%</strong></div>
               <div class="extension-setting"><span>Timing</span><strong>Instant</strong></div>
               <div class="extension-setting"><span>Framework cues</span><strong>On</strong></div>
               <div class="extension-setting"><span>Strong danger focus</span><strong>On</strong></div>
-            </div>
+              </div>
+            </details>
           </aside>
         </div>
-        <figcaption id="extension-ui-caption">Interface illustration: Bloom’s sidebar beside a Python editor with Operational view active.</figcaption>
+        <figcaption id="extension-ui-caption">Interface illustration: Bloom’s Python sidebar with recipes, a saved profile, case-guided reading and collapsed adjustments.</figcaption>
       </figure>
       </div>
     </section>
@@ -215,7 +230,7 @@
           <p>Install Bloom in a click, download the VSIX, or support continued development.</p>
           <div class="install-links">
             <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">Install to VS Code <span>↗</span></a>
-            <a class="button light" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.15.0.vsix">Download VSIX <span>↓</span></a>
+            <a class="button light" href="https://github.com/the-keyst/bloom-highlighter/releases/latest/download/bloom-highlighter-0.16.1.vsix">Download VSIX <span>↓</span></a>
             <a class="button support" href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon <span>♥</span></a>
           </div>
           <small class="install-note">Requires desktop VS Code 1.95 or newer. In VS Code, choose “Extensions: Install from VSIX…” to install a downloaded file.</small>
@@ -224,9 +239,9 @@
           <div class="widget-head">
             <img src="media/icons/icon.png" alt="">
             <div><b>Bloom Syntax Highlighter</b><span>theokeist-hcode-org</span></div>
-            <span class="widget-version">0.15.0</span>
+            <span class="widget-version">0.16.1</span>
           </div>
-          <p>Four focused code views for reading and reviewing code in VS Code.</p>
+          <p>Four focused code views, language recipes and customizable study profiles for VS Code.</p>
           <div class="widget-stats"><span>✦ 4 code views</span><span>⌘ 40+ languages</span></div>
           <a href="https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter">View extension ↗</a>
         </div>
@@ -273,7 +288,7 @@
 
   </main>
 
-  <footer class="footer wrap"><a class="brand" href="#top"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span></a><span>Make code easier to read.</span><div><a href="https://github.com/the-keyst/bloom-highlighter" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon ↗</a><a href="https://github.com/the-keyst/bloom-highlighter/blob/main/LICENSE">MIT License</a></div><small>© 2026 Bloom Highlighter · v0.15.0</small></footer>
+  <footer class="footer wrap"><a class="brand" href="#top"><img src="media/icons/bloom.svg" alt=""><span>Bloom</span></a><span>Make code easier to read.</span><div><a href="https://github.com/the-keyst/bloom-highlighter" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://gitlab.com/martasko14/cog-highlighter" target="_blank" rel="noreferrer">GitLab ↗</a><a href="https://www.patreon.com/theokeist" target="_blank" rel="noreferrer">Support on Patreon ↗</a><a href="https://github.com/the-keyst/bloom-highlighter/blob/main/LICENSE">MIT License</a></div><small>© 2026 Bloom Highlighter · v0.16.1</small></footer>
   <script src="examples-data.js"></script>
   <script src="site.js"></script>
 </body>

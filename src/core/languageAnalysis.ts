@@ -98,7 +98,7 @@ const sExpressionForms: Record<string, Record<string, Parameters<typeof addConst
 };
 
 export function analyzeCode(text: string, language: string, frameworks = true, fileName = ''): CodeAnalysis {
-    const result = selectAdapter(language).analyze(text, language, fileName);
+    const result = selectAdapter(language).analyze(text, language, fileName, frameworks);
     if (!frameworks) {
         result.tokens = [];
         result.frameworks = [];
@@ -110,7 +110,7 @@ export function analyzeCode(text: string, language: string, frameworks = true, f
 export interface LanguageAdapter {
     readonly id: string;
     readonly languageIds: readonly string[];
-    analyze(text: string, language: string, fileName: string): CodeAnalysis;
+    analyze(text: string, language: string, fileName: string, frameworks: boolean): CodeAnalysis;
 }
 
 const adapters: LanguageAdapter[] = [];
@@ -125,24 +125,24 @@ export function registerLanguageAdapter(adapter: LanguageAdapter): void {
 
 registerLanguageAdapter({
     id: 'javascript-typescript', languageIds: ScriptLanguageIds,
-    analyze: (text, language, fileName) => analyzeScript(text, language.endsWith('react') || language === LanguageId.astro,
-        /\.svelte\.[jt]s$/.test(fileName) ? 'svelte' : undefined, fileName),
+    analyze: (text, language, fileName, frameworks) => analyzeScript(text, language.endsWith('react') || language === LanguageId.astro,
+        /\.svelte\.[jt]s$/.test(fileName) ? 'svelte' : undefined, fileName, frameworks),
 });
-registerLanguageAdapter({ id: LanguageId.vue, languageIds: [LanguageId.vue], analyze: (text, _language, fileName) => analyzeVue(text, fileName) });
-registerLanguageAdapter({ id: LanguageId.svelte, languageIds: [LanguageId.svelte], analyze: (text, _language, fileName) => analyzeSvelte(text, fileName) });
+registerLanguageAdapter({ id: LanguageId.vue, languageIds: [LanguageId.vue], analyze: (text, _language, fileName, frameworks) => analyzeVue(text, fileName, frameworks) });
+registerLanguageAdapter({ id: LanguageId.svelte, languageIds: [LanguageId.svelte], analyze: (text, _language, fileName, frameworks) => analyzeSvelte(text, fileName, frameworks) });
 registerLanguageAdapter({
     id: 'conventional-family',
     languageIds: ConventionalLanguageIds,
-    analyze: (text, language, fileName) => analyzeConventional(text, language, fileName),
+    analyze: (text, language, fileName, frameworks) => analyzeConventional(text, language, fileName, frameworks),
 });
-registerLanguageAdapter({ id: LanguageId.generic, languageIds: [LanguageId.plaintext, LanguageId.generic], analyze: text => analyzeConventional(text, LanguageId.generic) });
+registerLanguageAdapter({ id: LanguageId.generic, languageIds: [LanguageId.plaintext, LanguageId.generic], analyze: (text, language, _fileName, frameworks) => analyzeConventional(text, language, '', frameworks) });
 
 function selectAdapter(language: string): LanguageAdapter {
     return adapters.find(adapter => adapter.languageIds.includes(language)) ?? adapters.find(adapter => adapter.id === 'generic')!;
 }
 
 /** Conservative lexical fallback for languages without a bundled compiler. */
-function analyzeConventional(text: string, language: string, fileName = ''): CodeAnalysis {
+function analyzeConventional(text: string, language: string, fileName = '', frameworks = true): CodeAnalysis {
     const result = emptyAnalysis(text);
     const python = language === LanguageId.python;
     const ruby = language === LanguageId.ruby;
@@ -209,7 +209,7 @@ function analyzeConventional(text: string, language: string, fileName = ''): Cod
     addLexicalConstructs(result, language);
     if ((sExpressionLanguages as readonly string[]).includes(language)) addSExpressionConstructs(result, language);
     for (const scope of result.scopes) addConstruct(result, 'scope', scope.start, scope.end, 'language', language || 'generic');
-    analyzeConventionalFrameworks(text, result, language, fileName);
+    if (frameworks) analyzeConventionalFrameworks(text, result, language, fileName);
     return result;
 }
 
