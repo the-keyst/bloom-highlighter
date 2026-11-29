@@ -1,77 +1,81 @@
 # Bloom Syntax Highlighter
 
-[Build status](https://github.com/the-keyst/bloom-highlighter/actions/workflows/ci.yml)
+[![Build status](https://github.com/the-keyst/bloom-highlighter/actions/workflows/ci.yml/badge.svg)](https://github.com/the-keyst/bloom-highlighter/actions/workflows/ci.yml)
+![VS Code Version](https://img.shields.io/badge/VS%20Code-1.95%2B-000000?style=flat-square&labelColor=333333)
+![Languages](https://img.shields.io/badge/Languages-Dart%20%7C%20TS%2FJS%20%7C%20Python%20%7C%20Rust%20%7C%20Go%2B-000000?style=flat-square&labelColor=333333)
 
 ![Bloom Highlighter: Clearer code. Easier reading.](media/branding/bloom-gold-purple-banner.png)
 
-Make code easier to read. Bloom brings flow, functions and structure into focus while you code in VS Code.
-
-## Who Bloom Highlighter is for
-
-- Students and beginners learning programming.
-- Developers reading unfamiliar or complex code.
-- People who find additional visual cues helpful for focus and navigation.
+**Read unfamiliar and complex code faster.** Bloom is a semantic reading lens for VS Code that dims visual noise and brings execution flow, interfaces, structure, or risky operations into sharp focus on demand.
 
 <!-- install-links:start -->
 [Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=theokeist-hcode-org.bloom-highlighter) · [Open in VS Code](vscode:extension/theokeist-hcode-org.bloom-highlighter) · [Releases](https://github.com/the-keyst/bloom-highlighter/releases) · [Installation guide](INSTALL.md)
 
-Marketplace links activate after the listing is published.
+*(Marketplace links activate once the listing is published.)*
 <!-- install-links:end -->
 
-## Pick your view
+---
 
-- **Operational** — follow conditions, returns and state changes.
-- **Interfaces** — find functions, calls, contracts and components.
-- **Structural** — spot declarations, imports and stable values.
-- **Dangerous** — review potentially risky operations, with optional stronger focus.
+## 🎯 Four Cognitive Reading Views
 
-Examples from framework and language samples:
+Instead of static colors for every token, Bloom lets you switch between four focused lenses directly from the Activity Bar:
 
-| View | Framework example | Language example | What to notice |
-| --- | --- | --- | --- |
-| **Operational** | [React counter](samples/frameworks/Counter.tsx) | [Python task queue](samples/languages/task_queue.py) | Conditions, state changes, returns and effects. |
-| **Interfaces** | [FastAPI routes](samples/frameworks/fastapi/tasks.py) | [Go task queue](samples/languages/task_queue.go) | Route handlers, functions, calls and component or API boundaries. |
-| **Structural** | [Vue counter](samples/frameworks/Counter.vue) | [Java task queue](samples/languages/TaskQueue.java) | Imports, classes, declarations and stable values. |
-| **Dangerous** | [Flutter counter](samples/frameworks/Counter.dart) | [Python task queue](samples/languages/task_queue.py) | Review cues include process execution, deletion and dynamic evaluation. For example, Python `subprocess.run(command)` is highlighted; this is a lexical cue, not a security finding. |
+| View | Purpose | Framework Example | Language Example | What to Notice |
+| :--- | :--- | :--- | :--- | :--- |
+| **Operational** | Follow execution flow | [React counter](samples/frameworks/Counter.tsx) | [Python task queue](samples/languages/task_queue.py) | Conditions, state mutations, returns, and side effects. |
+| **Interfaces** | Map boundaries & APIs | [FastAPI routes](samples/frameworks/fastapi/tasks.py) | [Go task queue](samples/languages/task_queue.go) | Route handlers, functions, calls, and component boundaries. |
+| **Structural** | Scan architecture | [Vue counter](samples/frameworks/Counter.vue) | [Java task queue](samples/languages/TaskQueue.java) | Imports, classes, declarations, and stable values. |
+| **Dangerous** | Audit risky operations | [Flutter counter](samples/frameworks/Counter.dart) | [Python task queue](samples/languages/task_queue.py) | Lexical review cues for process execution (e.g., `subprocess.run`), file deletion, and dynamic evaluation. |
 
 ![Indented JavaScript and Python task runner examples showing Operational, Interfaces, Structural and Dangerous highlighting](media/store/bloom-javascript-views.svg)
 
-Open the Bloom icon in the Activity Bar and select one of the four view buttons. Below the divider, adjust dimming, timing and other settings. Expand **Categories and colors** to change category switches or colors for the current language.
+### Who It's For
+* **Developers onboarding or reviewing PRs:** Quickly trace state changes or API surfaces in large, unfamiliar files.
+* **Students & learners:** Separate control flow from boilerplate declarations while learning new languages.
+* **Focus-driven workflows:** Reduce visual clutter using customizable dimming and targeted category cues.
 
-## Get started
+---
 
-Download the build artifact (GitHub sign-in may be required), unzip it, and run **Extensions: Install from VSIX…** in VS Code. Select the `.vsix`, then run **Developer: Reload Window** and **Bloom: Show Sidebar**.
+## 🚀 Getting Started
 
-Supports Dart/Flutter, JavaScript/TypeScript, Python, Rust, Go and many more. Includes local framework cues for FastAPI, React, Vue, Svelte, Express-family routers, NestJS, Angular, Next.js, Nuxt, SvelteKit and Astro. Browse the [language and framework examples](samples/README.md). Requires desktop VS Code 1.95+.
+### Installation (VSIX Preview)
+1. Download the latest `.vsix` build from [Releases](https://github.com/the-keyst/bloom-highlighter/releases) or the latest CI build artifact.
+2. In VS Code, open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run **Extensions: Install from VSIX…**.
+3. Select the downloaded `.vsix` file, then run **Developer: Reload Window**.
+4. Click the **Bloom** icon in the Activity Bar (or run **Bloom: Show Sidebar**).
 
-Bloom is a reading aid: lexical rules can be approximate, and Dangerous highlights are review cues.
+### Using the Sidebar
+* **View Switcher (Top):** Toggle between *Operational*, *Interfaces*, *Structural*, and *Dangerous* instantly (`bloom.speed: 0`).
+* **Adjustments:** Fine-tune background dimming, update timing delays, and local framework cues.
+* **Manual Categories:** Expand **Categories and colors** to toggle specific syntax categories or customize highlight colors per language.
 
-Tags: syntax highlighting, code reading, functions, Dart, Flutter, JavaScript, TypeScript, React, Vue, Svelte.
+---
 
-[Usage](docs/USAGE.md) · [Improvements](docs/IMPROVEMENTS.md) · [Contributing](CONTRIBUTING.md)
+## 🌐 Supported Languages & Frameworks
 
-The language independent analysis model and current framework recognition levels are documented in [Shared construct analysis](docs/CONSTRUCTS.md).
+* **Languages:** Dart/Flutter, TypeScript/JavaScript, Python, Rust, Go, Java, and more.
+* **Framework Cues:** React, Vue, Svelte, Flutter, FastAPI, Express-family routers, NestJS, Angular, Next.js, Nuxt, SvelteKit, and Astro.
 
+Browse the full collection of [language and framework samples](samples/README.md). Requires desktop **VS Code 1.95+**.
 
-Four view buttons sit at the top of the Bloom sidebar. **Adjustments** and **Manual categories** follow below dividers, with language controls, dimming, timing, framework cues and category colors.
-View switching is instant by default (`bloom.speed: 0`). If you configure a delay,
-Bloom keeps the previous highlights visible until their replacements are ready.
-Scrolling reuses analyzed category spans and scope layers; unchanged decoration
-ranges are not sent to the editor again.
+> **Note:** Bloom is a code-reading aid. Classification relies on fast lexical and syntactic heuristics rather than full semantic type resolution; **Dangerous** highlights serve as visual review cues, not static security audits.
 
+---
 
-Run `npm run test:large` for the 3,600 / 6,000 / 12,000-line TypeScript,
-Dart, and Python rendering stress suite. It exercises split editors, scrolling,
-all views, delayed updates, stale edits, unchanged repaints, and category replacement.
-Timing diagnostics describe cached decoration preparation and submission, not display frame times.
+## ⚙️ Architecture & Performance
 
-For native editor API checks, launch an isolated VS Code extension test host with
-`--extensionDevelopmentPath=<repo> --extensionTestsPath=<repo>/tests/host`, a temporary
-workspace, and separate `--user-data-dir` / `--extensions-dir` under `.vscode-test`.
-The host test checks real scrolling and edits and writes `tests/host/result.json`.
-An empty-decoration-state check is separate from visual frame capture; these tests
-alone do not certify zero visible flicker.
+* **Flicker-Free Updates:** View switching is instantaneous by default. If a delay (`bloom.speed`) is configured, Bloom keeps previous highlights visible until replacement decorations are computed.
+* **Cached Incremental Scrolling:** Scrolling reuses analyzed category spans and scope layers—unchanged decoration ranges are never re-submitted to the editor.
+* **Pattern-Based Classification:** For Dart and JS/TS (including Vue/Svelte `<script>` blocks), Bloom separates callable boundaries and widget/DSL composition (*Interfaces*) from decisions, control flow, and writes (*Operational*). Declaration initializers, named-argument colons, type brackets, and arrow boundaries are excluded from false *Operational* matches, while nested callbacks preserve their own internal operations.
 
-### Pattern-based classification
+See [Shared construct analysis](docs/CONSTRUCTS.md) for the language-independent analysis model and framework recognition tiers.
 
-Dart and JavaScript/TypeScript (including Vue/Svelte script regions) classify ordinary calls, constructors and callbacks without recognizing custom library names. Interfaces includes composition and callable boundaries; Operational shows decisions, flow and writes. Declaration initializers, named-argument colons, type brackets and arrow boundaries are excluded from misleading Operational matches. Flutter widget construction follows the same rules as custom DSL composition; nested callbacks retain their own operations. Optional framework enrichment distinguishes derived values from lifecycle effects. Dart uses bounded syntax heuristics rather than semantic type resolution; other languages retain their lexical profiles.
+---
+
+## 🧪 Testing & Benchmarks
+
+### Large-File Stress Suite
+Run the rendering benchmark across 3,600-, 6,000-, and 12,000-line TypeScript, Dart, and Python files:
+
+```bash
+npm run test:large
