@@ -66,6 +66,20 @@ test('baseline language coverage is automatic and comments/literals use appropri
     assert.ok(require('../package.json').activationEvents.includes('onStartupFinished'));
 });
 
+test('NASM and Pascal lexical profiles mask their comments and literals', () => {
+    const asm = '; if cmp eax, 0\nmov eax, "throw"; ret\njne .exit';
+    const asmResult = analyzeCode(asm, 'asm');
+    assert.equal(asmResult.code.includes('cmp'), false);
+    assert.equal(asmResult.code.includes('throw'), false);
+    assert.ok(asmResult.code.includes('jne .exit'));
+
+    const pascal = "{ raise Exception.Create('ignored') }\n(* outer (* nested raise *) *)\n" +
+        "var MessageText := 'it''s not raise'; // raise";
+    const pascalResult = analyzeCode(pascal, 'pascal');
+    assert.equal(pascalResult.code.includes('raise'), false);
+    assert.ok(pascalResult.code.includes('MessageText :='));
+});
+
 test('compiled definitions match the shared Markdown parser, including CRLF', () => {
     for (const language of Object.keys(schemas)) {
         const source = fs.readFileSync(path.join(__dirname, '../src/core/definitions', language + '.md'), 'utf8');
@@ -316,6 +330,7 @@ test('remaining language families expose their own module, type, and control con
 
 test('every conventional language has a representative structural fixture', () => {
     const fixtures = {
+        asm: 'section .text\nglobal _start', pascal: 'program Queue;',
         dart: 'class Queue {}', python: 'class Queue:\n    pass', ruby: 'module Queue\nend', cpp: 'struct Queue {};',
         c: 'struct Queue {};', 'objective-c': '@interface Queue : NSObject\n@end', 'objective-cpp': '@interface Queue : NSObject\n@end',
         java: 'class Queue {}', csharp: 'record Queue(int Count);', go: 'type Queue struct {}', rust: 'pub struct Queue {}',
@@ -331,6 +346,7 @@ test('every conventional language has a representative structural fixture', () =
     };
     assert.deepEqual(Object.keys(fixtures).sort(), [...ConventionalLanguageIds].sort());
     const expectedKinds = {
+        asm: 'module', pascal: 'module',
         dart: 'declaration', python: 'declaration', ruby: 'module', cpp: 'type', c: 'type', 'objective-c': 'type', 'objective-cpp': 'type',
         java: 'declaration', csharp: 'type', go: 'type', rust: 'type', kotlin: 'declaration', swift: 'type', scala: 'type', groovy: 'declaration',
         php: 'module', d: 'module', zig: 'type', solidity: 'type', 'cuda-cpp': 'function', hlsl: 'declaration', glsl: 'declaration',

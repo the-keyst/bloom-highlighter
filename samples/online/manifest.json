@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "repositories": [
+    {
+      "folder": "express",
+      "repository": "expressjs/express",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "license": "MIT",
+      "files": [
+        "error-pages/index.js",
+        "route-map/index.js",
+        "route-separation/index.js",
+        "route-separation/post.js",
+        "route-separation/site.js",
+        "route-separation/user.js"
+      ]
+    },
+    {
+      "folder": "libuv",
+      "repository": "libuv/libuv",
+      "revision": "de4c8602d54255c4e7f3fa91dd6f44b682679724",
+      "license": "MIT",
+      "files": [
+        "docs/code/helloworld/main.c",
+        "docs/code/idle-basic/main.c"
+      ]
+    },
+    {
+      "folder": "thealgorithms-cpp",
+      "repository": "TheAlgorithms/C-Plus-Plus",
+      "revision": "3700c8209162cc4f6ff1bf47c5601e63675f5448",
+      "license": "MIT",
+      "files": [
+        "data_structures/binary_search_tree2.cpp",
+        "sorting/quick_sort.cpp"
+      ]
+    },
+    {
+      "folder": "thealgorithms-rust",
+      "repository": "TheAlgorithms/Rust",
+      "revision": "976f1cdcdab3fab85301c38b28c28e6c5c503e9a",
+      "license": "MIT",
+      "files": [
+        "src/backtracking/graph_coloring.rs",
+        "src/data_structures/linked_list.rs"
+      ]
+    },
+    {
+      "folder": "thealgorithms-zig",
+      "repository": "TheAlgorithms/Zig",
+      "revision": "de33d44cc5e8e3a1fe8f451df5433f24390b6b10",
+      "license": "MIT",
+      "files": [
+        "dataStructures/queue.zig",
+        "dataStructures/stack.zig"
+      ]
+    },
+    {
+      "folder": "nasm",
+      "repository": "netwide-assembler/nasm",
+      "revision": "fbdc88565ccccfa0e8c69b21b1953d1eded02e89",
+      "license": "BSD-2-Clause",
+      "files": [
+        "test/a64.asm",
+        "test/absolute.asm"
+      ]
+    },
+    {
+      "folder": "afnetworking",
+      "repository": "AFNetworking/AFNetworking",
+      "revision": "d9f589cc2c1fe9d55eb5eea00558010afea7a41e",
+      "license": "MIT",
+      "files": [
+        "Example/Classes/Models/User.m",
+        "Example/Classes/Networking Extensions/AFAppDotNetAPIClient.m"
+      ]
+    },
+    {
+      "folder": "pascalcoin",
+      "repository": "PascalCoinDev/PascalCoin",
+      "revision": "ff27d93577136c55075417616c22737fd9b2fd7a",
+      "license": "MIT",
+      "files": [
+        "src/core/UAbstractMemBlockchainStorage.pas",
+        "src/core/UBaseTypes.pas"
+      ]
+    },
+    {
+      "folder": "aspnetcore",
+      "repository": "dotnet/aspnetcore",
+      "revision": "1882df3d4c3d632e12b07a1306ae21c6bf5f6bf8",
+      "license": "MIT",
+      "files": [
+        "src/Identity/samples/IdentitySample.Mvc/Controllers/AccountController.cs",
+        "src/Identity/samples/IdentitySample.Mvc/Program.cs"
+      ]
+    },
+    {
+      "folder": "rails",
+      "repository": "rails/rails",
+      "revision": "eeab6b0037676b31eac6bb7dc4c74f29ca339033",
+      "license": "MIT",
+      "files": [
+        "railties/test/application/configuration_test.rb"
+      ]
+    },
+    {
+      "folder": "django",
+      "repository": "django/django",
+      "revision": "fe7b7dc8b47937e6e4e7979a8b2ec1ba0fa122b2",
+      "license": "BSD-3-Clause",
+      "files": [
+        "tests/admin_views/customadmin.py",
+        "tests/admin_views/models.py"
+      ]
+    },
+    {
+      "folder": "mojolicious",
+      "repository": "mojolicious/mojo",
+      "revision": "d232174795b0b6b019e9a1f67e8400025b073d7b",
+      "license": "Artistic-2.0",
+      "files": [
+        "examples/chat.pl",
+        "examples/hello.pl"
+      ]
+    },
+    {
+      "folder": "react",
+      "repository": "facebook/react",
+      "revision": "a1612768da16aab57c3d22f0c9b338fb7fd6e826",
+      "license": "MIT",
+      "files": [
+        "fixtures/dom/src/components/App.js",
+        "fixtures/dom/src/components/FixtureSet.js"
+      ]
+    }
+  ]
+}

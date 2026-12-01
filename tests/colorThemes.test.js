@@ -18,9 +18,14 @@ function contrast(foreground, background) {
 }
 
 test('built-in palettes cover every category with AA contrast on dark and light editor surfaces', () => {
+    assert.ok(builtInColorThemes.length >= 5);
+    assert.equal(new Set(builtInColorThemes.map(theme => theme.id)).size, builtInColorThemes.length);
+    assert.equal(new Set(builtInColorThemes.map(theme => theme.name)).size, builtInColorThemes.length);
     for (const theme of builtInColorThemes) {
         assert.deepEqual(Object.keys(theme.colors).sort(), [...categories].sort());
         assert.deepEqual(Object.keys(theme.lightColors).sort(), [...categories].sort());
+        assert.equal(new Set(Object.values(theme.colors)).size, categories.length, `${theme.name} dark colors are distinct`);
+        assert.equal(new Set(Object.values(theme.lightColors)).size, categories.length, `${theme.name} light colors are distinct`);
         for (const key of categories) {
             assert.ok(contrast(theme.colors[key], '#1e1e1e') >= 4.5, `${theme.name}/${key} dark contrast`);
             assert.ok(contrast(theme.lightColors[key], '#ffffff') >= 4.5, `${theme.name}/${key} light contrast`);

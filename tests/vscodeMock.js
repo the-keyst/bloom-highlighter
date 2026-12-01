@@ -32,6 +32,7 @@ function installMock() {
         },
         ThemeIcon: class { constructor(id, color) { this.id = id; this.color = color; } },
         ThemeColor: class { constructor(id) { this.id = id; } },
+        Uri: { file: fsPath => ({ fsPath, toString: () => fsPath }) },
         TreeItem: class { constructor(label, collapsibleState) { this.label = label; this.collapsibleState = collapsibleState; } },
         Position, Range, Selection,
         TextEditorRevealType: { InCenter: 0 },
@@ -62,6 +63,8 @@ function installMock() {
             showQuickPick: async () => undefined,
             showInputBox: async () => undefined,
             showWarningMessage: async () => undefined,
+            showInformationMessage: async () => undefined,
+            showSaveDialog: async () => undefined,
             createOutputChannel() { return { appendLine: message => messages.push(message), dispose() {} }; },
             showErrorMessage: message => messages.push(message),
             onDidChangeActiveTextEditor: event('active'),
@@ -92,7 +95,8 @@ function installMock() {
         };
         indexLines();
         const doc = {
-            languageId, version: 1, isClosed: false, fileName: '/sample.' + languageId, uri: { path: '/sample.' + languageId },
+            languageId, version: 1, isClosed: false, fileName: '/sample.' + languageId,
+            uri: { path: '/sample.' + languageId, toString: () => `file:///sample.${languageId}` },
             getText: () => content,
             get lineCount() { return lines.length; },
             positionAt(offset) {

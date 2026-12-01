@@ -23,6 +23,20 @@ const conventionalAssignments = /(?:\+\+|--|\+=|-=|\*=|\/=|%=|(?<![=!<>])=(?!=|>
 const conventionalCalls = /\b(?!(?:if|for|while|switch|catch|with|assert|return|throw|sizeof|typeof)\b)[A-Za-z_$][\w$]*\s*(?=\()/g;
 
 const languageConstructWords: Record<string, Record<string, Parameters<typeof addConstruct>[1]>> = {
+    asm: {
+        cmp: 'branch', test: 'branch', je: 'branch', jne: 'branch', jz: 'branch', jnz: 'branch',
+        jg: 'branch', jge: 'branch', jl: 'branch', jle: 'branch', ja: 'branch', jae: 'branch', jb: 'branch', jbe: 'branch',
+        call: 'call', ret: 'return', int: 'error-handling', syscall: 'error-handling', ud2: 'error-handling',
+        mov: 'mutation', lea: 'mutation', add: 'mutation', sub: 'mutation', inc: 'mutation', dec: 'mutation',
+        xor: 'mutation', and: 'mutation', or: 'mutation', xchg: 'mutation', push: 'mutation', pop: 'mutation',
+        section: 'module', global: 'module', extern: 'module',
+    },
+    pascal: {
+        program: 'module', unit: 'module', uses: 'module', interface: 'type', implementation: 'module',
+        procedure: 'function', function: 'function', type: 'type', record: 'type', class: 'declaration',
+        if: 'branch', case: 'branch', for: 'loop', while: 'loop', repeat: 'loop',
+        try: 'error-handling', except: 'error-handling', finally: 'error-handling', raise: 'error-handling',
+    },
     python: { class: 'declaration', from: 'module', import: 'module' },
     c: { typedef: 'type', struct: 'type', union: 'type', enum: 'type', extern: 'module', include: 'module' },
     cpp: { typedef: 'type', struct: 'type', union: 'type', enum: 'type', class: 'declaration', namespace: 'module', using: 'module', concept: 'type', template: 'type' },
@@ -239,7 +253,8 @@ function addLexicalConstructs(result: CodeAnalysis, language: string): void {
     }
     const specificWords = languageConstructWords[language];
     if (specificWords) {
-        const words = new RegExp(`\\b(${Object.keys(specificWords).join('|')})\\b`, language === LanguageId.sql ? 'gi' : 'g');
+        const words = new RegExp(`\\b(${Object.keys(specificWords).join('|')})\\b`,
+            /^(?:sql|asm|pascal)$/.test(language) ? 'gi' : 'g');
         let specific: RegExpExecArray | null;
         while ((specific = words.exec(code)) !== null) {
             const kind = specificWords[specific[1]] ?? specificWords[specific[1].toLowerCase()];

@@ -4,6 +4,15 @@ const path = require('node:path');
 const profile = (guards, structural, contract, native, anchor, mutation, danger, prototype = '') =>
     ({ guards, structural, interface: contract, native, anchor, mutation, danger, prototype });
 const profiles = {
+    asm: profile('je jne jz jnz jg jge jl jle ja jae jb jbe loop call ret int syscall ud2',
+        'section global extern bits default', 'mov lea push pop', 'al ah ax eax rax bl bx ebx rbx cl cx ecx rcx dl dx edx rdx xmm ymm zmm byte word dword qword',
+        'section global extern', 'mov lea add sub inc dec xor and or xchg push pop',
+        String.raw`\b(?:syscall|int|in|out|cli|sti)\b`),
+    pascal: profile('if then else case for while repeat until exit break continue try except finally raise',
+        'program unit interface implementation uses type record class object', 'procedure function',
+        'integer cardinal smallint longint int64 byte word boolean char string real double pointer',
+        'const var true false nil', ':= inc dec new dispose',
+        String.raw`\b(?:halt|dispose|freemem|delete|shell|execute)\b`),
     java: profile('if else switch case default for while do return break continue try catch finally synchronized', 'class package import enum record', 'interface implements abstract extends throws', 'boolean byte short int long char float double void String Object List Map Set Optional CompletableFuture', 'final static true false null', '', String.raw`\b(?:Runtime|ProcessBuilder)\b|\b(?:exec|delete|deleteIfExists|exit)\b(?=\s*\()`, 'this super new'),
     csharp: profile('if else switch case default for foreach while do return break continue try catch finally await async yield lock', 'class namespace using enum struct record', 'interface delegate event abstract override virtual implements', 'bool byte char decimal double float int long object short string uint ulong ushort void Task List Dictionary Span', 'const readonly static true false null', 'var', String.raw`\b(?:unsafe|stackalloc|fixed)\b|\b(?:Process\s*\.\s*Start|File\s*\.\s*Delete|Directory\s*\.\s*Delete)\b(?=\s*\()`, 'this base new'),
     go: profile('if else switch case default for return break continue defer go select range', 'package import type struct', 'func interface chan', 'bool byte rune string int int8 int16 int32 int64 uint uint64 float32 float64 complex64 complex128 map slice error', 'const iota nil true false', 'var', String.raw`\b(?:unsafe\s*\.\s*Pointer|syscall\s*\.\s*Syscall)\b|\b(?:os\s*\.\s*(?:Remove|RemoveAll|Exit)|exec\s*\.\s*Command)\b(?=\s*\()`, ''),
@@ -42,6 +51,7 @@ const profiles = {
     javascript: profile('if else return await async try catch finally yield break continue for while do switch case default', 'class export import let var', 'function', 'Object Array Map Set Promise Error String Number Boolean Symbol Function Date RegExp JSON Math Reflect Proxy', 'const', '', String.raw`\beval\b(?=\s*\()|\b(?:exec|execSync|spawn|spawnSync|unlink|unlinkSync|rm|rmSync)\b(?=\s*\()|\bdocument\s*\.\s*write\b(?=\s*\()|\b(?:innerHTML|outerHTML)\b(?=\s*=)`, 'prototype __proto__ constructor')
 };
 const dangerExamples = {
+    asm: ['syscall', 'int 0x80', 'out dx, al'], pascal: ['Halt(1)', 'Dispose(Node)', 'FreeMem(Buffer)'],
     java: ['Runtime.getRuntime().exec(command)', 'new ProcessBuilder(command)', 'file.delete()'],
     csharp: ['unsafe', 'stackalloc', 'Process.Start(command)', 'File.Delete(path)'],
     go: ['unsafe.Pointer(ptr)', 'os.RemoveAll(path)', 'exec.Command(command)'],
@@ -84,9 +94,11 @@ const base = fs.readFileSync(path.join(directory, 'typescript.md'), 'utf8');
 const operator = String.raw`\+\+|--|\*\*=|\?\?=|>>=|<<=|[+*/%&|^\-]=|(?<![=!<>])=(?![=>])`;
 const functional = new Set(['fsharp', 'ocaml', 'haskell', 'clojure', 'lisp', 'scheme', 'elixir', 'erlang']);
 for (const [id, p] of Object.entries(profiles)) {
-    const insensitive = ['sql', 'powershell'].includes(id);
+    const insensitive = ['asm', 'pascal', 'sql', 'powershell'].includes(id);
     const patterns = Object.fromEntries(['guards', 'structural', 'interface', 'native', 'anchor', 'prototype'].map(key => [key, words(p[key], insensitive)]));
-    patterns.alert = words(id === 'sql' ? 'RAISE SIGNAL ROLLBACK' : id === 'powershell' ? 'throw Write-Error' : 'throw raise panic assert error Error Exception', insensitive);
+    patterns.alert = words(id === 'sql' ? 'RAISE SIGNAL ROLLBACK' : id === 'powershell' ? 'throw Write-Error' :
+        id === 'asm' ? 'ud2 int syscall' : id === 'pascal' ? 'raise halt' :
+            'throw raise panic assert error Error Exception', insensitive);
     patterns.logic = String.raw`===|!==|==|!=|&&|\|\||\?\?|<=|>=|[<>?:]|!(?!=)`;
     const logicalWords = ['python', 'coffeescript', 'lua', 'elixir', 'julia', 'shellscript', 'sql'].includes(id) ? 'and or not AND OR NOT' : '';
     if (logicalWords) patterns.logic += '|' + words(logicalWords, insensitive);
@@ -100,6 +112,8 @@ for (const [id, p] of Object.entries(profiles)) {
             if (line.startsWith('examples:')) return '';
             if (line.startsWith('regex:') && patterns[category]) {
                 const sourceExamples = p[category] ? p[category].split(' ').filter(Boolean) :
+                    category === 'alert' && id === 'asm' ? ['ud2', 'syscall'] :
+                        category === 'alert' && id === 'pascal' ? ['raise', 'Halt'] :
                     category === 'mutation' ? functional.has(id) ? [':=', '<-'] : ['+=', '='] : ['==', '!=', '&&'];
                 return 'regex: `' + patterns[category] + '`\nexamples: ' + JSON.stringify(sourceExamples.slice(0, 12));
             }

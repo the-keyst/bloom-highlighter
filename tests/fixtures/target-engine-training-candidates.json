@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "express-debug-invalid-id",
+      "language": "typescript",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "if (id === null) return response.sendStatus(400);",
+      "relevance": "positive",
+      "rationale": "A guard and early error response determine the route's failure behavior.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-debug-next-id-calculation",
+      "language": "typescript",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "return response.sendStatus(204);",
+      "relevance": "negative",
+      "rationale": "This computes an identifier but is not the selected error or control-flow path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-trace-completion-route",
+      "language": "typescript",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "taskRoutes.post('/tasks/:id/complete', (request, response) => {",
+      "relevance": "positive",
+      "rationale": "This is the route entry point and begins the request handler.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-trace-task-type",
+      "language": "typescript",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "type Task = { id: number; title: string; done: boolean };",
+      "relevance": "negative",
+      "rationale": "The data shape is useful context but does not trace the request path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-side-effect-complete-task",
+      "language": "typescript",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "task.done = true;",
+      "relevance": "positive",
+      "rationale": "This mutates shared task state in response to a request.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-side-effect-title-validation",
+      "language": "typescript",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "if (!title) return response.status(400).json({ error: 'A title is required' });",
+      "relevance": "negative",
+      "rationale": "This validates input and exits without performing the requested write.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-component-task-contract",
+      "language": "typescript",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "type Task = { id: number; title: string; done: boolean };",
+      "relevance": "positive",
+      "rationale": "The type defines the data contract used by the task routes.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "express-component-delete-write",
+      "language": "typescript",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/express/tasks.ts",
+        "license": "MIT"
+      },
+      "targetText": "tasks.splice(index, 1);",
+      "relevance": "negative",
+      "rationale": "This is one mutation, not the route or data contract's overall structure.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-debug-missing-task",
+      "language": "python",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "if task is None:\n        raise HTTPException(status_code=404, detail=\"Task not found\")",
+      "relevance": "positive",
+      "rationale": "The guard and exception explain the missing-task failure path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-debug-next-id-increment",
+      "language": "python",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "next_id += 1",
+      "relevance": "negative",
+      "rationale": "This is a state update but not a failure branch for this case.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-trace-completion-route",
+      "language": "python",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "@app.post(\"/tasks/{task_id}/complete\")\nasync def complete_task(task_id: int):",
+      "relevance": "positive",
+      "rationale": "The route decorator and handler identify the request entry point.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-trace-request-model",
+      "language": "python",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "class NewTask(BaseModel):\n    title: str",
+      "relevance": "negative",
+      "rationale": "The request model defines input shape but is not the request flow.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-side-effect-complete-task",
+      "language": "python",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "task[\"done\"] = True",
+      "relevance": "positive",
+      "rationale": "This writes the completion state to the shared task record.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-side-effect-title-validation",
+      "language": "python",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "if not title:\n        raise HTTPException(status_code=422, detail=\"A title is required\")",
+      "relevance": "negative",
+      "rationale": "This rejects invalid input before the task list is modified.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-component-request-contract",
+      "language": "python",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "class NewTask(BaseModel):\n    title: str",
+      "relevance": "positive",
+      "rationale": "The model defines the input contract used by the create-task endpoint.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "fastapi-component-next-id-write",
+      "language": "python",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/fastapi/tasks.py",
+        "license": "MIT"
+      },
+      "targetText": "next_id += 1",
+      "relevance": "negative",
+      "rationale": "This is an isolated state update, not the component's API contract or structure.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-debug-reset-guard",
+      "language": "dart",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "if (!mounted) return;",
+      "relevance": "positive",
+      "rationale": "The lifecycle guard prevents a state update after the widget is disposed.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-debug-render-label",
+      "language": "dart",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "return Scaffold(",
+      "relevance": "negative",
+      "rationale": "This renders the current count but does not explain control flow or a failure path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-side-effect-increment",
+      "language": "dart",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "onPressed: _loading ? null : () => setState(() => _count++),",
+      "relevance": "positive",
+      "rationale": "The callback mutates state and requests a rebuild.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-side-effect-render-count",
+      "language": "dart",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "Text('Count: $_count'),",
+      "relevance": "negative",
+      "rationale": "This reads and displays state without mutating it.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-component-widget-api",
+      "language": "dart",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "class Counter extends StatefulWidget {",
+      "relevance": "positive",
+      "rationale": "This declaration is the public widget entry point.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "dart-component-count-write",
+      "language": "dart",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "repo-sample",
+        "path": "samples/frameworks/Counter.dart",
+        "license": "MIT"
+      },
+      "targetText": "onPressed: _loading ? null : () => setState(() => _count++),",
+      "relevance": "negative",
+      "rationale": "This is one state-update callback, not the component API or lifecycle.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-debug-missing-account",
+      "language": "typescript",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "synthetic",
+        "text": "function loadAccount(id: string) {\n    const account = store.get(id);\n    if (!account) throw new Error('Account missing');\n    return account;\n}"
+      },
+      "targetText": "if (!account) throw new Error('Account missing');",
+      "relevance": "positive",
+      "rationale": "The guard and thrown error define the failure path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-debug-account-label",
+      "language": "typescript",
+      "caseId": "debug-behavior",
+      "source": {
+        "kind": "synthetic",
+        "text": "function accountLabel(account: Account) {\n    const label = account.name.trim();\n    return label || 'Unnamed';\n}"
+      },
+      "targetText": "return label || 'Unnamed';",
+      "relevance": "negative",
+      "rationale": "This formats a value without an error, branch or state transition.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-trace-order-route",
+      "language": "typescript",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "synthetic",
+        "text": "router.post('/orders/:id/approve', async (request, response) => {\n    const order = await repository.find(request.params.id);\n    if (!order) return response.sendStatus(404);\n    order.approved = true;\n    await repository.save(order);\n    return response.json(order);\n});"
+      },
+      "targetText": "router.post('/orders/:id/approve', async (request, response) => {",
+      "relevance": "positive",
+      "rationale": "This is the route entry point for the request path.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-trace-order-contract",
+      "language": "typescript",
+      "caseId": "trace-request",
+      "source": {
+        "kind": "synthetic",
+        "text": "type Order = { id: string; approved: boolean; total: number };"
+      },
+      "targetText": "type Order = { id: string; approved: boolean; total: number };",
+      "relevance": "negative",
+      "rationale": "This type is a useful contract but does not show how a request is handled.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-side-effect-persist-order",
+      "language": "typescript",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "synthetic",
+        "text": "async function approve(order: Order) {\n    order.approved = true;\n    await repository.save(order);\n}"
+      },
+      "targetText": "await repository.save(order);",
+      "relevance": "positive",
+      "rationale": "This persists a state change outside the current function.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-side-effect-format-summary",
+      "language": "typescript",
+      "caseId": "review-side-effects",
+      "source": {
+        "kind": "synthetic",
+        "text": "function orderSummary(order: Order) {\n    const total = order.total.toFixed(2);\n    return `${order.id}: ${total}`;\n}"
+      },
+      "targetText": "const total = order.total.toFixed(2);",
+      "relevance": "negative",
+      "rationale": "This computes a local display value without writing external state.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-component-retry-panel",
+      "language": "typescript",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "synthetic",
+        "text": "class RetryPanel extends Component {\n    props: { attempts: number; onRetry: () => void };\n    render() {\n        return button(`Retry ${this.props.attempts}`, this.props.onRetry);\n    }\n}"
+      },
+      "targetText": "class RetryPanel extends Component {",
+      "relevance": "positive",
+      "rationale": "The declaration is the component entry point and leads to its API and render method.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "synthetic-component-attempt-count",
+      "language": "typescript",
+      "caseId": "understand-component",
+      "source": {
+        "kind": "synthetic",
+        "text": "const nextAttempt = Math.min(attempts + 1, maximumAttempts);"
+      },
+      "targetText": "const nextAttempt = Math.min(attempts + 1, maximumAttempts);",
+      "relevance": "negative",
+      "rationale": "This isolated calculation gives no component API, lifecycle or render structure.",
+      "annotator": "assistant-draft",
+      "reviewStatus": "needs-review"
+    }
+  ]
+}

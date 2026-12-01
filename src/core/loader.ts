@@ -24,7 +24,7 @@ export class UniversalLoader {
             for (const key of Object.keys(mapping) as OperationalKey[]) {
                 if (!categories.includes(key)) throw new Error(`${id}: unknown category ${key}`);
                 const entry = mapping[key]!;
-                const regex = new RegExp(entry.regex, 'g');
+                const regex = new RegExp(entry.regex, ['asm', 'pascal'].includes(id) ? 'gi' : 'g');
                 if (regex.test('')) throw new Error(`${id}/${key}: regex matches empty input`);
                 parsed[key] = { regex, examples: entry.examples, style: { ...entry.style, opacity: String(entry.style.opacity ?? '1') } };
             }

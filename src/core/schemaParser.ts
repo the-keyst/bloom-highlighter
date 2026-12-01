@@ -20,7 +20,7 @@ export function parseMarkdown(id: string, content: string): SerializedMapping {
         const regex = lines.find(line => line.trim().startsWith('regex:'))?.match(/`(.+)`/)?.[1];
         const rawStyle = lines.find(line => line.trim().startsWith('style:'))?.match(/(\{.*\})/)?.[1];
         if (!regex || !rawStyle) throw new Error(`${id}/${category}: missing regex or style`);
-        const compiled = new RegExp(regex, 'g');
+        const compiled = new RegExp(regex, ['asm', 'pascal'].includes(id) ? 'gi' : 'g');
         if (compiled.test('')) throw new Error(`${id}/${category}: regex matches empty input`);
         const style = JSON.parse(rawStyle) as DecorationRenderOptions;
         if (!style || typeof style !== 'object' || Array.isArray(style)) {

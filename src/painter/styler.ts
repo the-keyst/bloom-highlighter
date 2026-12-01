@@ -20,6 +20,7 @@ interface DecorationSet {
     colors: string;
     schema: LanguageSchema;
     decorations: Map<OperationalKey, vscode.TextEditorDecorationType>;
+    modelFocusDecorations: Map<OperationalKey, vscode.TextEditorDecorationType>;
 }
 interface CachedAnalysis {
     version: number;
@@ -68,6 +69,16 @@ const recolorStyle = (style: vscode.DecorationRenderOptions, fromColor: string |
     return result;
 };
 
+const focusColor = (value: string, strength: number, lightSurface: boolean): string => {
+    const rgb = rgbFromHex(value);
+    if (!rgb || strength <= 0) return value;
+    const target = lightSurface ? 0 : 255;
+    const amount = Math.min(1, strength) * 0.4;
+    const channels = rgb.map(channel => Math.round(channel + (target - channel) * amount));
+    const alpha = value.length === 9 ? value.slice(7, 9) : '';
+    return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}${alpha}`;
+};
+
 export class BloomPainter {
     private languageDecorations = new Map<string, DecorationSet>();
     private blockDecorations: vscode.TextEditorDecorationType[] = [];
@@ -82,6 +93,13 @@ export class BloomPainter {
     private currentMode = ViewMode.Operational;
     private profileName?: string;
     private profileCategories: OperationalKey[] = [];
+    private modelFocus?: {
+        document: vscode.TextDocument;
+        version: number;
+        start: number;
+        end: number;
+        scores: Partial<Record<OperationalKey, number>>;
+    };
 
     constructor() { this.updateBlockDecorations(); }
 
@@ -93,33 +111,88 @@ export class BloomPainter {
         const strongDanger = this.currentMode === ViewMode.Dangerous ||
             (this.currentMode === ViewMode.Profile && this.profileCategories.includes('danger'));
         const strong = strongDanger && preferencesFor(document).dangerousEmphasis === true;
+        if (this.modelFocus?.document === document && this.modelFocus.version !== document.version) {
+            this.modelFocus = undefined;
+        }
+        const focusScores = this.modelFocus?.document === document ? this.modelFocus.scores : undefined;
         const colors = JSON.stringify({
             colors: preferencesFor(document).colors ?? {},
             lightColors: preferencesFor(document).lightColors ?? {},
-            strong
+            strong,
+            focusScores
         });
         const styleKey = `${document.languageId}:${colors}`;
         const existing = this.languageDecorations.get(styleKey);
         if (existing?.schema === schema && existing.colors === colors) return existing;
 
         const decorations = new Map<OperationalKey, vscode.TextEditorDecorationType>();
+        const modelFocusDecorations = new Map<OperationalKey, vscode.TextEditorDecorationType>();
         for (const [category, mapping] of Object.entries(schema.mapping)) {
             const key = category as OperationalKey;
             const color = categoryColor(document, key) ?? defaultCategoryColor(key, mapping.style.color);
             const lightColor = categoryLightColor(document, key) ?? defaultColorTheme.lightColors[key];
-            decorations.set(key, vscode.window.createTextEditorDecorationType({
+            const style = {
                 ...recolorStyle(mapping.style, typeof mapping.style.color === 'string' ? mapping.style.color : undefined, color),
                 ...(key === 'danger' && strong ? { fontWeight: '900', textDecoration: 'underline' } : {}),
                 border: undefined,
                 borderRadius: undefined,
                 light: { color: lightColor, backgroundColor: 'transparent' },
                 rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
-            }));
+            };
+            decorations.set(key, vscode.window.createTextEditorDecorationType(style));
+            const score = focusScores?.[key];
+            if (score !== undefined && score > 0) {
+                const focusedColor = focusColor(color, score, false);
+                const focusedLightColor = focusColor(lightColor, score, true);
+                modelFocusDecorations.set(key, vscode.window.createTextEditorDecorationType({
+                    ...recolorStyle(mapping.style, typeof mapping.style.color === 'string' ? mapping.style.color : undefined,
+                        focusedColor),
+                    fontWeight: '700',
+                    border: undefined,
+                    borderRadius: undefined,
+                    light: { color: focusedLightColor, backgroundColor: 'transparent' },
+                    rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
+                }));
+            }
         }
         decorations.forEach(type => this.allCategoryDecorations.add(type));
-        const set = { schema, decorations, colors };
+        modelFocusDecorations.forEach(type => this.allCategoryDecorations.add(type));
+        const set = { schema, decorations, modelFocusDecorations, colors };
         this.languageDecorations.set(styleKey, set);
         return set;
+    }
+
+    public setModelFocus(document: vscode.TextDocument, start: number, end: number,
+        scores: Partial<Record<OperationalKey, number>>): void {
+        const boundedScores: Partial<Record<OperationalKey, number>> = {};
+        for (const key of Object.keys(scores) as OperationalKey[]) {
+            const score = scores[key];
+            if (score !== undefined && Number.isFinite(score) && score > 0) {
+                boundedScores[key] = Math.min(1, score);
+            }
+        }
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start ||
+            end > document.getText().length || !Object.keys(boundedScores).length) {
+            this.clearModelFocus();
+            return;
+        }
+        this.modelFocus = { document, version: document.version, start, end, scores: boundedScores };
+        for (const editor of vscode.window.visibleTextEditors) {
+            if (editor.document === document) this.update(editor);
+        }
+    }
+
+    public clearModelFocus(): void {
+        if (!this.modelFocus) return;
+        const document = this.modelFocus.document;
+        this.modelFocus = undefined;
+        for (const editor of vscode.window.visibleTextEditors) {
+            if (editor.document === document) this.update(editor);
+        }
+    }
+
+    public hasModelFocus(document: vscode.TextDocument): boolean {
+        return this.modelFocus?.document === document && this.modelFocus.version === document.version;
     }
 
     private updateBlockDecorations(): void {
@@ -215,7 +288,7 @@ export class BloomPainter {
             end: document.offsetAt(document.lineAt(Math.min(document.lineCount - 1, range.end.line + 20)).range.end)
         })) : [{ start: 0, end: text.length }];
         const rangeOf = (span: Span) => new vscode.Range(document.positionAt(span.start), document.positionAt(span.end));
-        const clippedRanges = (index: SpanIndex) => {
+        const clippedRanges = (index: SpanIndex, bounds?: Span) => {
             const clipped = new Map<string, Span>();
             for (const window of viewport) {
                 let low = 0;
@@ -227,8 +300,8 @@ export class BloomPainter {
                 }
                 for (let i = low; i < index.spans.length && index.spans[i].start < window.end; i++) {
                     const span = index.spans[i];
-                    const start = Math.max(span.start, window.start);
-                    const end = Math.min(span.end, window.end);
+                    const start = Math.max(span.start, window.start, bounds?.start ?? 0);
+                    const end = Math.min(span.end, window.end, bounds?.end ?? text.length);
                     if (start < end) clipped.set(`${start}:${end}`, { start, end });
                 }
             }
@@ -262,17 +335,25 @@ export class BloomPainter {
         const paint = () => {
             this.pending.delete(editor);
             if (this.disposed || document.isClosed || editor.document !== document || document.version !== cached!.version) return;
-            for (const key of this.visibleKeys()) {
+            const visible = new Set(this.visibleKeys());
+            const focus = this.modelFocus?.document === document && this.modelFocus.version === document.version ?
+                this.modelFocus : undefined;
+            const keys = new Set([...visible, ...(focus ? Object.keys(focus.scores) as OperationalKey[] : [])]);
+            for (const key of keys) {
                 if (!categoryEnabled(document, key)) continue;
                 const type = set.decorations.get(key);
                 const mapping = schema.mapping[key];
-                if (!type || !mapping) continue;
+                if (!mapping) continue;
                 let spans = indexed!.categories.get(key);
                 if (!spans) {
                     spans = makeSpanIndex(categorySpans(analysis, schema, key));
                     indexed!.categories.set(key, spans);
                 }
-                next.set(type, clippedRanges(spans));
+                if (visible.has(key) && type) next.set(type, clippedRanges(spans));
+                const modelFocusType = set.modelFocusDecorations.get(key);
+                if (focus && modelFocusType) {
+                    next.set(modelFocusType, clippedRanges(spans, { start: focus.start, end: focus.end }));
+                }
             }
             const previous = this.applied.get(editor);
             const sameVersion = previous?.document === document && previous.version === document.version;

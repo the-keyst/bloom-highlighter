@@ -11,8 +11,12 @@
     "vscode": "^1.95.0"
   },
   "categories": [
-    "Themes",
-    "Programming Languages"
+    "Others",
+    "Programming Languages",
+    "Highlighting",
+    "Learning",
+    "Extension",
+    ""
   ],
   "activationEvents": [
     "onStartupFinished",
@@ -137,6 +141,19 @@
       {
         "command": "bloom.guideForCase",
         "title": "Bloom: Guide Me Through This File"
+      },
+      {
+        "command": "bloom.toggleModelColorFocus",
+        "title": "Bloom: Toggle Experimental Model Color Focus"
+      },
+      {
+        "command": "bloom.guideText",
+        "title": "Bloom: Guide Me Through Text",
+        "enablement": "editorTextFocus && (editorLangId == markdown || editorLangId == plaintext)"
+      },
+      {
+        "command": "bloom.exportGuideFeedback",
+        "title": "Bloom: Export Guided Reading Feedback"
       }
     ],
     "keybindings": [
@@ -364,7 +381,7 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run compile && node scripts/build-target-ranker.js",
     "compile": "tsc -p ./ && npm run compile-defs",
     "compile-defs": "node scripts/compile-defs.js",
     "watch": "npm run compile && node scripts/watch.js",
@@ -372,6 +389,13 @@
     "lint": "eslint src scripts tests",
     "test:large": "npm run compile && node --test tests/largeRendering.test.js",
     "test": "node --test tests/*.test.js",
+    "evaluate:target-model": "npm run compile && node scripts/evaluate-target-ranker.js",
+    "test:ai-model": "npm run compile && node --test tests/aiTrainingCorpus.test.js tests/targetRanker.test.js tests/targetReviewQueue.test.js tests/targetRankerSelection.test.js tests/textGuide.test.js",
+    "train:target-model": "npm run compile && node scripts/train-target-ranker.js",
+    "queue:target-model": "npm run compile && node scripts/generate-target-review-queue.js",
+    "distill:target-model": "npm run compile && node scripts/distill-target-ranker.js",
+    "select:target-model": "node scripts/select-target-ranker.js",
+    "resolve:target-reviews": "node scripts/resolve-target-reviews.js",
     "generate-rules": "node scripts/generate-language-rules.js",
     "generate-website-artwork": "npm run compile && node website/generate-artwork.js",
     "package": "vsce package",

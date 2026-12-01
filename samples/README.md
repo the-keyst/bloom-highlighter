@@ -4,6 +4,23 @@ Open these complete source files in VS Code to compare Bloom's views across lang
 
 Framework modules that call `/api/tasks` expect that route from their host application. The CUDA, GLSL, HLSL, and Solidity samples use their language toolchains.
 
+## Synthetic prose-guidance samples
+
+These Markdown files exercise Bloom's separate, structure-first prose navigator:
+
+| Work type | Sample |
+| --- | --- |
+| Technical documentation | [Service guide](text-guidance/technical-documentation.md) |
+| Project plans and meeting notes | [Project notes](text-guidance/project-notes.md) |
+| Customer support | [Support ticket](text-guidance/customer-support-ticket.md) |
+| Business writing | [Business memo](text-guidance/business-memo.md) |
+| Research and analysis | [Analysis report](text-guidance/analysis-report.md) |
+| Unstructured placeholder text | [Lorem ipsum](text-guidance/unstructured-lorem.md) |
+
+The guide uses headings, lists, and literal text cues to navigate sections. The
+placeholder sample intentionally has no recommendations: Bloom does not infer
+meaning from filler prose.
+
 ![Bloom highlighting examples in Dart, Python, Go, Rust, Java and C#](../media/store/bloom-language-examples.png)
 
 ![Bloom framework examples for Flutter, React, Vue, Svelte, FastAPI, Express, NestJS, Angular, Next.js, Nuxt, SvelteKit and Astro](../media/store/bloom-framework-examples.png)
@@ -72,3 +89,11 @@ Framework modules that call `/api/tasks` expect that route from their host appli
 | [Astro](frameworks/astro/src/pages/tasks.astro) | Frontmatter data loading and component markup. |
 
 Framework examples are full source modules for their components or routes. Run them in a host application for the corresponding framework; the linked language, shader, and contract files contain the full examples shown in the pictures.
+
+## Online licensed examples
+
+[Pinned online sources](online/README.md) cover the native/debugging and
+framework-side-effect priorities. Each upstream repository has its own license,
+commit pin, and file-level attribution. These are training inputs only; Bloom's
+automatic distillation supplies heuristic preferences, not human relevance
+labels.

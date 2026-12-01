@@ -12,6 +12,10 @@ import { builtInColorThemes, ColorPalette, COLOR_THEME_STATE_KEY, createColorThe
 import { ActiveStudy, categoryLabels, createStudyProfileId, recipeById, recipesForLanguage, StudyProfile,
     validateStudyProfiles } from './studyProfiles';
 import { ReadingCase, findTargets, readingCasesForSchema, targetConstructLabels } from './ai/targetEngine';
+import { loadTargetRankerModel, rerankTargets, targetCategoryContributions, targetFeatures } from './ai/targetRanker';
+import type { TargetRankerModel } from './ai/targetRanker';
+import { createGuideFeedback, feedbackTrainingCorpus, parseGuideFeedbackLog } from './ai/guideFeedback';
+import { findTextTargets, supportsTextGuidance, textReadingCases } from './ai/textGuide';
 
 export function activate(context: vscode.ExtensionContext): void {
     const output = vscode.window.createOutputChannel('Bloom');
@@ -31,7 +35,15 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const definitions = path.join(context.extensionPath, 'out', 'core', 'definitions.json');
     const sourceDefinitions = path.join(context.extensionPath, 'src', 'core', 'definitions');
+    let targetRanker: TargetRankerModel | undefined;
+    try {
+        targetRanker = loadTargetRankerModel(path.join(context.extensionPath, 'out', 'ai', 'models', 'target-ranker.json'));
+    } catch (error) {
+        output.appendLine(String(error));
+        void vscode.window.showErrorMessage('Bloom could not load its optional local target-ranking model. See the Bloom output channel.');
+    }
     const painter = new BloomPainter();
+    let modelColorFocusEnabled = false;
     // Register the view before loading definitions so the sidebar remains available
     // even if a packaged language rule is malformed or missing.
     const sidebar = registerSidebar(() => {
@@ -40,11 +52,16 @@ export function activate(context: vscode.ExtensionContext): void {
         return {
             mode: painter.mode,
             categories: painter.categories,
+            textGuidanceSupported: !!document && supportsTextGuidance(document.languageId),
             activeStudyName: painter.activeStudyName,
             activeStudy: context.workspaceState.get<ActiveStudy | undefined>('bloom.activeStudy'),
             profiles: studyProfiles,
             recipes: schema ? recipesForLanguage(Object.keys(schema.mapping) as OperationalKey[]) : [],
-            colorThemes: savedColorThemes
+            colorThemes: savedColorThemes,
+            modelColorFocusEnabled,
+            modelColorFocusAvailable: !!targetRanker,
+            modelColorFocusTrainingMode: targetRanker?.trainingMode,
+            modelColorFocusActive: !!document && painter.hasModelFocus(document)
         };
     });
     try {
@@ -248,11 +265,65 @@ export function activate(context: vscode.ExtensionContext): void {
             `Delete the saved color theme "${theme.name}"?`, { modal: true }, 'Delete');
         if (confirmation === 'Delete') await saveColorThemes(savedColorThemes.filter(candidate => candidate.id !== id));
     };
+    const guideTextDocument = async (editor: vscode.TextEditor, document: vscode.TextDocument) => {
+        const text = document.getText();
+        const config = vscode.workspace.getConfiguration('bloom', document.uri);
+        if (text.length > config.get('maxFileSize', 500000)) {
+            void vscode.window.showWarningMessage('Bloom skipped text guidance because this file exceeds the configured size limit.');
+            return;
+        }
+        const version = document.version;
+        const selectedCase = await vscode.window.showQuickPick(textReadingCases.map(readingCase => ({
+            label: readingCase.name, description: readingCase.description, id: readingCase.id
+        })), { placeHolder: 'Choose a text-reading goal; suggestions use headings, lists, and matching terms.' });
+        if (!selectedCase) return;
+        const readingCase = textReadingCases.find(candidate => candidate.id === selectedCase.id);
+        if (!readingCase) {
+            void vscode.window.showErrorMessage('Bloom could not load that text-reading goal.');
+            return;
+        }
+        const targets = findTextTargets(text, readingCase);
+        if (document.version !== version || editor.document !== document || vscode.window.activeTextEditor !== editor) {
+            void vscode.window.showWarningMessage('The text changed while Bloom prepared the guide. Run text guidance again.');
+            return;
+        }
+        if (!targets.length) {
+            void vscode.window.showWarningMessage(
+                'Bloom found no matching headings, lists, or text cues. It cannot infer meaning from unstructured filler text.');
+            return;
+        }
+        const choices = targets.map((target, index) => ({
+            label: `${index === 0 ? 'Best match' : 'Related area'} · Lines ${target.firstLine + 1}-${target.lastLine + 1}`,
+            description: target.evidence.join(' · '),
+            detail: target.excerpt,
+            target
+        }));
+        const selectedRegion = await vscode.window.showQuickPick(choices, {
+            placeHolder: `Text suggestions for ${readingCase.name.toLocaleLowerCase()}`
+        });
+        if (!selectedRegion || vscode.window.activeTextEditor !== editor || editor.document !== document) return;
+        if (document.version !== version) {
+            void vscode.window.showWarningMessage('The text changed while Bloom prepared the guide. Run text guidance again.');
+            return;
+        }
+        const range = new vscode.Range(document.positionAt(selectedRegion.target.start),
+            document.positionAt(selectedRegion.target.end));
+        editor.selection = new vscode.Selection(range.start, range.end);
+        editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+    };
     const guideForCase = async () => {
         const editor = vscode.window.activeTextEditor;
         const document = editor?.document;
+        if (!editor || !document) {
+            void vscode.window.showErrorMessage('Open a code or prose document to use guided reading.');
+            return;
+        }
+        if (supportsTextGuidance(document.languageId)) {
+            await guideTextDocument(editor, document);
+            return;
+        }
         const schema = document && UniversalLoader.getSchema(document.languageId);
-        if (!editor || !document || !schema) {
+        if (!schema) {
             void vscode.window.showErrorMessage('Open a supported code file to use guided reading.');
             return;
         }
@@ -282,11 +353,13 @@ export function activate(context: vscode.ExtensionContext): void {
             void vscode.window.showErrorMessage('Bloom could not analyze this file for guided reading.');
             return;
         }
-        const targets = findTargets(text, analysis, schema, readingCase);
-        if (!targets.length) {
+        const candidates = findTargets(text, analysis, schema, readingCase);
+        if (!candidates.length) {
             void vscode.window.showWarningMessage('Bloom found no matching code targets for this case in the current file.');
             return;
         }
+        const targets = targetRanker ?
+            rerankTargets(candidates, readingCase.id, document.languageId, targetRanker) : candidates;
         const choices = targets.map((target, index) => {
             const evidence = target.evidence.map(signal => {
                 const label = signal.source === 'construct' ?
@@ -312,6 +385,66 @@ export function activate(context: vscode.ExtensionContext): void {
             document.positionAt(selectedRegion.target.end));
         editor.selection = new vscode.Selection(range.start, range.end);
         editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+        if (modelColorFocusEnabled && targetRanker) {
+            const contributions = targetCategoryContributions(selectedRegion.target, readingCase.id,
+                document.languageId, targetRanker);
+            const maximum = Math.max(0, ...Object.values(contributions));
+            const scores = {} as Partial<Record<OperationalKey, number>>;
+            if (maximum > 0) {
+                for (const key of categories) {
+                    const contribution = contributions[key] ?? 0;
+                    if (contribution > 0) scores[key] = contribution / maximum;
+                }
+                painter.setModelFocus(document, selectedRegion.target.start, selectedRegion.target.end, scores);
+            } else {
+                painter.clearModelFocus();
+            }
+            sidebar.refresh();
+        }
+        const rating = await vscode.window.showInformationMessage(
+            'Was this recommendation useful? A rating saves only language, case, derived features and a one-way file hash locally—not source text or file paths.',
+            'Helpful', 'Not helpful', 'Skip');
+        if (rating === 'Helpful' || rating === 'Not helpful') {
+            try {
+                const feedback = createGuideFeedback(readingCase.id, document.languageId,
+                    rating === 'Helpful' ? 'helpful' : 'not-helpful', document.uri.toString(),
+                    targetFeatures(selectedRegion.target, readingCase.id, document.languageId));
+                const feedbackPath = path.join(context.globalStorageUri.fsPath, 'guided-reading-feedback.ndjson');
+                await fs.promises.mkdir(path.dirname(feedbackPath), { recursive: true });
+                await fs.promises.appendFile(feedbackPath, `${JSON.stringify(feedback)}\n`, 'utf8');
+                void vscode.window.showInformationMessage(
+                    'Feedback saved locally. Export it from the Guided reading section when you want to train.');
+            } catch (error) {
+                output.appendLine(String(error));
+                void vscode.window.showErrorMessage('Bloom could not save guided-reading feedback. See the Bloom output channel.');
+            }
+        }
+    };
+    const exportGuideFeedback = async () => {
+        try {
+            const feedbackPath = path.join(context.globalStorageUri.fsPath, 'guided-reading-feedback.ndjson');
+            if (!fs.existsSync(feedbackPath)) {
+                void vscode.window.showInformationMessage('Bloom has no saved guided-reading feedback to export.');
+                return;
+            }
+            const feedback = parseGuideFeedbackLog(fs.readFileSync(feedbackPath, 'utf8'));
+            if (!feedback.length) {
+                void vscode.window.showInformationMessage('Bloom has no saved guided-reading feedback to export.');
+                return;
+            }
+            const destination = await vscode.window.showSaveDialog({
+                defaultUri: vscode.Uri.file(path.join(context.globalStorageUri.fsPath, 'guided-reading-training.json')),
+                filters: { JSON: ['json'] },
+                saveLabel: 'Export feedback'
+            });
+            if (!destination) return;
+            await fs.promises.writeFile(destination.fsPath,
+                `${JSON.stringify(feedbackTrainingCorpus(feedback), null, 2)}\n`, 'utf8');
+            void vscode.window.showInformationMessage(`Exported ${feedback.length} guided-reading ratings.`);
+        } catch (error) {
+            output.appendLine(String(error));
+            void vscode.window.showErrorMessage('Bloom could not export guided-reading feedback. See the Bloom output channel.');
+        }
     };
     const categoryChoices = (selected: readonly OperationalKey[], language: string) => categories.map(key => {
         const schema = UniversalLoader.getSchema(language);
@@ -430,6 +563,25 @@ export function activate(context: vscode.ExtensionContext): void {
             if (choice === 'Reload Window') await vscode.commands.executeCommand('workbench.action.reloadWindow');
         }
     };
+    const toggleModelColorFocus = () => {
+        if (!targetRanker) {
+            void vscode.window.showErrorMessage(
+                'Bloom has no target-ranking model loaded. Build or select a model before enabling model color focus.');
+            return;
+        }
+        modelColorFocusEnabled = !modelColorFocusEnabled;
+        if (!modelColorFocusEnabled) {
+            painter.clearModelFocus();
+        }
+        sidebar.refresh();
+        refreshStatus();
+        if (modelColorFocusEnabled) {
+            void vscode.window.showInformationMessage(
+                `Experimental model color focus is on (${targetRanker.trainingMode}). Run guided reading and select a code region to apply it there.`);
+        } else {
+            void vscode.window.showInformationMessage('Experimental model color focus is off.');
+        }
+    };
     context.subscriptions.push(output, status, sidebar,
         vscode.commands.registerCommand('bloom.createStudyProfile', createStudyProfile),
         vscode.commands.registerCommand('bloom.applyStudyProfile', applyStudyProfile),
@@ -441,6 +593,9 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('bloom.saveColorTheme', saveColorTheme),
         vscode.commands.registerCommand('bloom.deleteColorTheme', deleteColorTheme),
         vscode.commands.registerCommand('bloom.guideForCase', guideForCase),
+        vscode.commands.registerCommand('bloom.guideText', guideForCase),
+        vscode.commands.registerCommand('bloom.toggleModelColorFocus', toggleModelColorFocus),
+        vscode.commands.registerCommand('bloom.exportGuideFeedback', exportGuideFeedback),
         vscode.commands.registerCommand('bloom.toggleDangerous', () => setMode(painter.mode === ViewMode.Dangerous ? ViewMode.Operational : ViewMode.Dangerous)),
         vscode.commands.registerCommand('bloom.toggleDangerFocus', async () => {
             const document = vscode.window.activeTextEditor?.document;

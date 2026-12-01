@@ -94,6 +94,32 @@ test('default and custom themes recolor tinted accents and retain light-theme co
     else mock.settings.languageSettings = previousSettings;
 });
 
+test('model color focus overlays only contributing categories inside the selected code region', () => {
+    const painter = new BloomPainter();
+    const text = 'if (ready) return;\nif (done) return;';
+    const editor = mock.editor(mock.document(text, 'typescript'));
+    const firstLineEnd = text.indexOf('\n');
+    painter.setModelFocus(editor.document, 0, firstLineEnd, { guards: 1 });
+
+    const focusTypes = [...editor.decorations.keys()].filter(type => type.options.fontWeight === '700');
+    const focusedRanges = focusTypes.flatMap(type => editor.decorations.get(type));
+    assert.ok(focusedRanges.length > 0);
+    assert.ok(focusedRanges.every(range => editor.document.offsetAt(range.end) <= firstLineEnd));
+    assert.deepEqual(textRanges(editor, defaultColorTheme.colors.guards), ['if', 'return', 'if', 'return']);
+    assert.equal(painter.hasModelFocus(editor.document), true);
+
+    painter.clearModelFocus();
+    assert.equal(painter.hasModelFocus(editor.document), false);
+    assert.ok(focusTypes.every(type => editor.decorations.get(type).length === 0));
+    painter.setModelFocus(editor.document, 0, firstLineEnd, { guards: 1 });
+    editor.document.edit('if (ready) return;');
+    painter.update(editor);
+    assert.equal(painter.hasModelFocus(editor.document), false);
+    assert.ok([...editor.decorations].filter(([type]) => type.options.fontWeight === '700')
+        .every(([, ranges]) => ranges.length === 0));
+    painter.dispose();
+});
+
 test('schema reload recreates styles and removes categories without stale decorations', () => {
     const painter = new BloomPainter();
     const editor = mock.editor(mock.document('return;'));

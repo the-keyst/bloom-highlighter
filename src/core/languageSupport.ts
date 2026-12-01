@@ -12,7 +12,9 @@ export function conventionalPattern(language: string): RegExp {
     let strings = /'''[\s\S]*?(?:'''|$)|"""[\s\S]*?(?:"""|$)|`(?:\\[\s\S]|[^`\\])*(?:`|$)|'(?:\\[\s\S]|[^'\\])*(?:'|$)|"(?:\\[\s\S]|[^"\\])*(?:"|$)/.source;
     if (language === LanguageId.rust) strings = /b?r(#{0,})"[\s\S]*?(?:"\1|$)|b?'(?:\\(?:u\{[\da-fA-F]+\}|x[\da-fA-F]{2}|.)|[^'\\\r\n])'|"(?:\\[\s\S]|[^"\\])*(?:"|$)/.source;
     if (language === LanguageId.csharp) strings = /\$?@"(?:""|[^"])*(?:"|$)|"""[\s\S]*?(?:"""|$)|'(?:\\.|[^'\\])'|"(?:\\[\s\S]|[^"\\])*(?:"|$)/.source;
+    if (language === LanguageId.pascal) strings = /'(?:''|[^'])*(?:'|$)|"(?:[^"])*(?:"|$)/.source;
     let comments = /\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/.source;
+    if (language === LanguageId.pascal) comments = /\/\/[^\r\n]*|\{[\s\S]*?\}|\(\*[\s\S]*?(?:\*\)|$)/.source;
     if (isOneOf(HashCommentLanguageIds, language)) comments = /#[^\r\n]*/.source;
     if (language === LanguageId.php) comments += '|#[^\\r\\n]*';
     if (language === LanguageId.powershell) comments = /<#[\s\S]*?(?:#>|$)|#[^\r\n]*/.source;

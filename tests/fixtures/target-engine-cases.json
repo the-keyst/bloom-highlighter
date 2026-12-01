@@ -1928,5 +1928,85 @@
       "source": "category",
       "key": "structural"
     }
+  },
+  {
+    "language": "asm",
+    "caseId": "debug-behavior",
+    "source": "cmp eax, 0\njne .error\nud2",
+    "expectedPortion": "jne",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "branch"
+    }
+  },
+  {
+    "language": "asm",
+    "caseId": "trace-request",
+    "source": "call write_output",
+    "expectedPortion": "call",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "call"
+    }
+  },
+  {
+    "language": "asm",
+    "caseId": "review-side-effects",
+    "source": "mov [result], eax",
+    "expectedPortion": "mov",
+    "expectedSignal": {
+      "source": "category",
+      "key": "mutation"
+    }
+  },
+  {
+    "language": "asm",
+    "caseId": "understand-component",
+    "source": "section .text",
+    "expectedPortion": "section",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
+  },
+  {
+    "language": "pascal",
+    "caseId": "debug-behavior",
+    "source": "if Index < 0 then raise Exception.Create('invalid');",
+    "expectedPortion": "raise",
+    "expectedSignal": {
+      "source": "category",
+      "key": "alert"
+    }
+  },
+  {
+    "language": "pascal",
+    "caseId": "trace-request",
+    "source": "procedure RemoveTask(Index: Integer);",
+    "expectedPortion": "RemoveTask(",
+    "expectedSignal": {
+      "source": "construct",
+      "key": "call"
+    }
+  },
+  {
+    "language": "pascal",
+    "caseId": "review-side-effects",
+    "source": "Tasks.Delete(Index);",
+    "expectedPortion": "Delete",
+    "expectedSignal": {
+      "source": "category",
+      "key": "danger"
+    }
+  },
+  {
+    "language": "pascal",
+    "caseId": "understand-component",
+    "source": "record",
+    "expectedPortion": "record",
+    "expectedSignal": {
+      "source": "category",
+      "key": "structural"
+    }
   }
 ]

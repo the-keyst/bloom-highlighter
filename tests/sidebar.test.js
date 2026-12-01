@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { installMock } = require('./vscodeMock');
 const mock = installMock();
@@ -33,6 +35,8 @@ test.beforeEach(() => {
     mock.vscode.window.showQuickPick = async () => undefined;
     mock.vscode.window.showInputBox = async () => undefined;
     mock.vscode.window.showWarningMessage = async () => undefined;
+    mock.vscode.window.showInformationMessage = async () => undefined;
+    mock.vscode.window.showSaveDialog = async () => undefined;
     Object.keys(mock.overrides).forEach(key => delete mock.overrides[key]);
     mock.settingWrites.length = 0;
 });
@@ -269,6 +273,9 @@ test('language recipes and named profiles compose categories in the icon-guided 
     assert.match(webview.html, /Language recipes/);
     assert.match(webview.html, /Guided reading/);
     assert.match(webview.html, /data-command="bloom\.guideForCase"/);
+    assert.match(webview.html, /data-command="bloom\.toggleModelColorFocus"/);
+    assert.match(webview.html, /Experimental: temporarily recolors contributing categories/);
+    assert.match(webview.html, /data-command="bloom\.exportGuideFeedback"/);
     assert.match(webview.html, /data-command="bloom\.createStudyProfile"/);
     assert.match(webview.html, /<details id="adjustments-details">/);
     assert.match(webview.html, /data-command="bloom\.chooseColorTheme"/);
@@ -279,6 +286,7 @@ test('language recipes and named profiles compose categories in the icon-guided 
     mock.vscode.window.showQuickPick = async (items, options) => options.canPickMany ?
         items.filter(item => ['guards', 'mutation'].includes(item.key)) : undefined;
     await receiveMessage({ type: 'command', command: 'bloom.createStudyProfile' });
+
     const [profile] = userValues.get('bloom.studyProfiles');
     assert.equal(profile.name, 'Async flow');
     assert.deepEqual(profile.categories, ['mutation', 'guards']);
@@ -297,6 +305,110 @@ test('language recipes and named profiles compose categories in the icon-guided 
     mock.vscode.window.showWarningMessage = async () => 'Delete';
     await receiveMessage({ type: 'deleteProfile', id: profile.id });
     assert.deepEqual(userValues.get('bloom.studyProfiles'), []);
+});
+
+test('guided-reading feedback is opt-in, local, and exports trainer-compatible features', async t => {
+    const { activate } = require('../out/extension');
+    const storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-feedback-'));
+    const storagePath = path.join(storageRoot, 'extension-data');
+    const exportPath = path.join(storageRoot, 'feedback.json');
+    const context = {
+        extensionPath: path.resolve(__dirname, '..'),
+        extensionMode: 1,
+        subscriptions: [],
+        globalStorageUri: { fsPath: storagePath },
+        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (_name, fallback) => fallback, update: async () => {} }
+    };
+    const editor = mock.editor(mock.document('if (failed == true) throw Exception();\ncount += 1;', 'dart'));
+    activate(context);
+    t.after(() => {
+        context.subscriptions.forEach(item => item.dispose());
+        fs.rmSync(storageRoot, { recursive: true, force: true });
+    });
+
+    let quickPickCount = 0;
+    mock.vscode.window.showQuickPick = async items => {
+        quickPickCount++;
+        if (quickPickCount % 2 === 1) return items.find(item => item.id === 'debug-behavior');
+        return items[0];
+    };
+    mock.vscode.window.showInformationMessage = async (_message, ...options) => options.includes('Skip') ? 'Skip' : undefined;
+    await mock.commands.get('bloom.guideForCase')();
+    assert.equal(fs.existsSync(storagePath), false, 'Skip must not create local feedback storage');
+
+    mock.vscode.window.showInformationMessage = async (message, ...options) =>
+        message.startsWith('Was this recommendation useful?') ? 'Not helpful' :
+            options.includes('Skip') ? 'Skip' : undefined;
+    await mock.commands.get('bloom.guideForCase')();
+    const logPath = path.join(storagePath, 'guided-reading-feedback.ndjson');
+    const [record] = fs.readFileSync(logPath, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+    assert.equal(record.rating, 'not-helpful');
+    assert.equal(record.caseId, 'debug-behavior');
+    assert.equal(record.language, 'dart');
+    assert.ok(record.groupId);
+    assert.ok(Object.keys(record.features).length > 0);
+    assert.equal(JSON.stringify(record).includes(editor.document.fileName), false);
+    assert.equal('source' in record, false);
+
+    mock.vscode.window.showSaveDialog = async () => mock.vscode.Uri.file(exportPath);
+    await mock.commands.get('bloom.exportGuideFeedback')();
+    const exported = JSON.parse(fs.readFileSync(exportPath, 'utf8'));
+    assert.equal(exported.entries.length, 1);
+    assert.equal(exported.entries[0].source.kind, 'user-feedback');
+    const [row] = require('../scripts/train-target-ranker').loadApprovedRows(exported);
+    assert.equal(row.label, 0);
+    assert.deepEqual(row.features, record.features);
+});
+
+test('guided reading navigates Markdown by structure and declines unstructured filler', async t => {
+    const { activate } = require('../out/extension');
+    const context = {
+        extensionPath: path.resolve(__dirname, '..'),
+        extensionMode: 1,
+        subscriptions: [],
+        workspaceState: { get: (_name, fallback) => fallback, update: async () => {} },
+        globalState: { get: (_name, fallback) => fallback, update: async () => {} }
+    };
+    const samplePath = path.join(__dirname, '..', 'samples', 'text-guidance', 'project-notes.md');
+    const editor = mock.editor(mock.document(fs.readFileSync(samplePath, 'utf8'), 'markdown'));
+    activate(context);
+    t.after(() => context.subscriptions.forEach(item => item.dispose()));
+
+    const webview = {
+        options: {},
+        html: '',
+        cspSource: 'vscode-webview:',
+        onDidReceiveMessage: () => ({ dispose() {} }),
+        postMessage: async message => mock.messages.push(message)
+    };
+    mock.providers.get('bloom.controls').resolveWebviewView({
+        webview,
+        onDidDispose: () => ({ dispose() {} })
+    });
+    assert.match(webview.html, /Guide me through this file/);
+    assert.equal(mock.messages.at(-1).state.supported, false);
+    assert.equal(mock.messages.at(-1).state.textGuidanceSupported, true);
+
+    let quickPickCount = 0;
+    mock.vscode.window.showQuickPick = async items => {
+        quickPickCount++;
+        if (quickPickCount === 1) return items.find(item => item.id === 'text-actions');
+        return items[0];
+    };
+    await mock.commands.get('bloom.guideText')();
+    const selected = editor.document.getText().slice(
+        editor.document.offsetAt(editor.selection.start), editor.document.offsetAt(editor.selection.end));
+    assert.match(selected, /Action items/);
+    assert.match(selected, /Owner: Mina/);
+
+    const warnings = [];
+    editor.document.edit(fs.readFileSync(path.join(__dirname, '..', 'samples', 'text-guidance', 'unstructured-lorem.md'), 'utf8'));
+    mock.vscode.window.showWarningMessage = async message => warnings.push(message);
+    quickPickCount = 0;
+    await mock.commands.get('bloom.guideForCase')();
+    assert.match(warnings.at(-1), /cannot infer meaning from unstructured filler text/);
+    assert.ok(require('../package.json').contributes.commands.some(command => command.command === 'bloom.guideText'));
 });
 
 test('main highlighting toggle updates the effective folder override', async t => {

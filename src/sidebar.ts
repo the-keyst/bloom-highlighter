@@ -9,11 +9,16 @@ import { builtInColorThemes, ColorPalette, SavedColorTheme, defaultCategoryColor
 interface SidebarState {
     mode: string;
     categories: OperationalKey[];
+    textGuidanceSupported?: boolean;
     activeStudyName?: string;
     activeStudy?: { kind: 'profile' | 'recipe'; id: string };
     profiles?: StudyProfile[];
     recipes?: StudyRecipe[];
     colorThemes?: SavedColorTheme[];
+    modelColorFocusEnabled?: boolean;
+    modelColorFocusAvailable?: boolean;
+    modelColorFocusTrainingMode?: string;
+    modelColorFocusActive?: boolean;
 }
 interface SidebarCategory {
     key: OperationalKey;
@@ -30,6 +35,7 @@ interface SidebarViewState {
     language: string;
     languageDescription: string;
     supported: boolean;
+    textGuidanceSupported: boolean;
     enabled: boolean;
     languageEnabled: boolean;
     paused: boolean;
@@ -44,6 +50,10 @@ interface SidebarViewState {
     profiles: SidebarProfile[];
     recipes: StudyRecipe[];
     colorThemes: SidebarColorTheme[];
+    modelColorFocusEnabled: boolean;
+    modelColorFocusAvailable: boolean;
+    modelColorFocusTrainingMode?: string;
+    modelColorFocusActive: boolean;
 }
 
 const viewButtons = [
@@ -56,7 +66,8 @@ const viewButtons = [
 const sidebarCommands = new Set([
     'bloom.reloadDefinitions', 'bloom.toggle', 'bloom.toggleLanguage', 'bloom.adjustDimming',
     'bloom.toggleInstant', 'bloom.toggleDangerFocus', 'bloom.toggleFrameworks', 'bloom.createStudyProfile',
-    'bloom.chooseColorTheme', 'bloom.saveColorTheme', 'bloom.guideForCase',
+    'bloom.chooseColorTheme', 'bloom.saveColorTheme', 'bloom.guideForCase', 'bloom.guideText', 'bloom.exportGuideFeedback',
+    'bloom.toggleModelColorFocus',
     ...viewButtons.map(button => button.command)
 ]);
 
@@ -112,6 +123,7 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             languageDescription: !document ? 'Open a code file to begin' : !schema ? 'No Bloom highlighting' :
                 schema.id === 'generic' ? 'Baseline patterns' : 'Dedicated patterns',
             supported,
+            textGuidanceSupported: snapshot.textGuidanceSupported === true,
             enabled: !!document && highlightingEnabled(document),
             languageEnabled: !!document && preferences?.enabled !== false,
             paused: !!document && document.getText().length > config.get('maxFileSize', 500000),
@@ -133,7 +145,11 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
                 id: theme.id,
                 name: theme.name,
                 colors: theme.colors
-            }))
+            })),
+            modelColorFocusEnabled: snapshot.modelColorFocusEnabled === true,
+            modelColorFocusAvailable: snapshot.modelColorFocusAvailable === true,
+            modelColorFocusTrainingMode: snapshot.modelColorFocusTrainingMode,
+            modelColorFocusActive: snapshot.modelColorFocusActive === true
         };
     };
 
@@ -297,8 +313,12 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
     </section>
     <section class="study-section" aria-labelledby="guided-reading-heading">
         <h3 id="guided-reading-heading">Guided reading</h3>
-        <p class="study-help">Get recommended code portions for a task, with reasons to inspect each.</p>
+        <p class="study-help">Find useful portions in code or prose. Prose guidance uses headings, lists, and matching terms.</p>
         <button id="guide-this-file" class="create-profile" type="button" data-command="bloom.guideForCase" disabled>${svgIcon('flow')}<span>Guide me through this file</span></button>
+        <p id="model-focus-description" class="study-help">Experimental: temporarily recolor contributing categories inside a selected code region. No model focus is applied by default.</p>
+        <button id="model-color-focus" class="setting" type="button" data-command="bloom.toggleModelColorFocus" aria-pressed="false" disabled><span class="setting-copy"><span class="setting-title">Model color focus</span><span class="setting-description">Off</span></span><span id="model-color-focus-state" class="setting-state">Off</span></button>
+        <p class="study-help">Optional ratings stay local; Bloom saves no source text or file paths.</p>
+        <button id="export-guide-feedback" class="create-profile" type="button" data-command="bloom.exportGuideFeedback"><span>Export guided-reading feedback</span></button>
     </section>
     <hr>
     <details id="adjustments-details">
@@ -394,10 +414,26 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             byId('timing-state').textContent = state.speed === 0 ? 'Instant' : state.speed + ' ms';
             byId('framework-state').textContent = state.frameworks ? 'On' : 'Off';
             byId('danger-state').textContent = state.dangerousEmphasis ? 'On' : 'Off';
+            const modelFocus = byId('model-color-focus');
+            modelFocus.disabled = !state.supported || !state.modelColorFocusAvailable;
+            modelFocus.setAttribute('aria-pressed', String(state.modelColorFocusEnabled));
+            modelFocus.title = !state.modelColorFocusAvailable ? 'No target-ranking model is loaded' :
+                state.supported ? 'Toggle experimental focus after choosing a guided-reading code region' :
+                    'Open a supported code file to use model color focus';
+            const modelFocusState = byId('model-color-focus-state');
+            modelFocusState.textContent = !state.modelColorFocusEnabled ? 'Off' :
+                state.modelColorFocusActive ? 'On · applied' : 'On · next guide';
+            modelFocus.querySelector('.setting-description').textContent = modelFocusState.textContent;
+            byId('model-focus-description').textContent = state.modelColorFocusAvailable ?
+                'Experimental: temporarily recolors contributing categories inside the selected code region. Ranker mode: ' +
+                    (state.modelColorFocusTrainingMode || 'unknown') + '; this is not syntax truth or validation.' :
+                'Experimental model focus is unavailable because no target-ranking model is loaded.';
             byId('active-color-theme').textContent = state.supported ? 'Current: ' + state.activeColorThemeName : 'Open a supported code file to choose a theme.';
             ['language-toggle', 'highlight-toggle', 'danger-setting'].forEach(id => { byId(id).disabled = !state.supported; });
             ['choose-color-theme', 'save-color-theme'].forEach(id => { byId(id).disabled = !state.supported; });
-            byId('guide-this-file').disabled = !state.supported;
+            byId('guide-this-file').disabled = !state.supported && !state.textGuidanceSupported;
+            byId('guide-this-file').querySelector('span:last-child').textContent =
+                state.textGuidanceSupported && !state.supported ? 'Guide me through this text' : 'Guide me through this file';
             byId('create-profile').disabled = !state.supported;
             byId('create-profile').title = state.supported ? 'Create a reusable combination of highlight categories' :
                 'Open a supported code file to create a study profile';
