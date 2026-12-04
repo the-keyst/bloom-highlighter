@@ -13,12 +13,13 @@ function section(id) {
     const provider = mock.providers.get('bloom.tree');
     const getRows = () => {
         const heading = provider.getChildren().find(row => row.id === 'bloom.highlighting');
-        assert.ok(heading, 'Section must be inside the existing Code Views panel');
+        assert.ok(heading, 'Navigation must remain available in the Quick Navigation panel');
         assert.equal(heading.collapsibleState, mock.vscode.TreeItemCollapsibleState.Expanded);
-        const rows = provider.getChildren(heading);
+        const flatten = element => provider.getChildren(element).flatMap(row => [row, ...flatten(row)]);
+        const rows = flatten(heading);
         if (id === 'bloom.adjustments') {
             const adjustments = rows.find(row => row.id === id);
-            assert.ok(adjustments, 'Adjustments must be grouped in the Code Views panel');
+            assert.ok(adjustments, 'Adjustments must be grouped in Quick Navigation');
             return provider.getChildren(adjustments);
         }
         return rows.filter(row => id === 'bloom.colors' ? row.contextValue : id === 'bloom.legend' ? !row.command : true);
@@ -48,10 +49,10 @@ test('guide follows language, view, unsupported files, disable, size limits and 
     const guide = section('bloom.legend');
     let updates = 0;
     guide.onDidChangeTreeData(() => updates++);
-    assert.match(guide.getChildren()[0].label, /Open a code file/);
+    assert.match(guide.getChildren().find(row => row.id === 'language').label, /Open a code file/);
     const editor = mock.editor(mock.document('class Counter {}', 'dart'));
     let rows = guide.getChildren();
-    assert.equal(rows[0].label, 'dart');
+    assert.equal(rows.find(row => row.id === 'language').label, 'dart');
     assert.equal(rows.find(row => row.label === 'Active view').description, 'Structural');
     assert.match(rows.find(row => row.label === 'Stable values').tooltip, /final/);
     assert.match(rows.find(row => row.label === 'Declarations and modules').tooltip, /mixin/);
@@ -68,14 +69,14 @@ test('guide follows language, view, unsupported files, disable, size limits and 
     assert.match(rows.find(row => row.label === 'Contracts and functions').tooltip, /def/);
     assert.match(rows.find(row => row.label === 'Built-in types and APIs').tooltip, /list/);
     editor.document.languageId = 'rust';
-    assert.equal(guide.getChildren()[0].description, 'Dedicated patterns');
+    assert.equal(guide.getChildren().find(row => row.id === 'language').description, 'Dedicated patterns');
     mock.settings.enabled = false;
     assert.equal(guide.getChildren().find(row => row.label === 'Highlighting').description, 'Off');
     mock.settings.enabled = true;
     mock.settings.maxFileSize = 1;
     assert.equal(guide.getChildren().find(row => row.label === 'Highlighting').description, 'Paused for large file');
     editor.document.languageId = 'markdown';
-    assert.equal(guide.getChildren()[0].description, 'No Bloom highlighting');
+    assert.equal(guide.getChildren().find(row => row.id === 'language').description, 'No Bloom highlighting');
     editor.document.languageId = 'python';
     UniversalLoader.loadStatic({ python: { interface: { regex: 'def', style: { color: '#123456' } } } });
     rows = guide.getChildren();
@@ -85,6 +86,7 @@ test('guide follows language, view, unsupported files, disable, size limits and 
     assert.equal(rows.some(row => row.label === 'Built-in types and APIs'), false);
     sidebar.dispose();
     assert.equal(mock.providers.has('bloom.controls'), false);
+    assert.equal(mock.providers.has('bloom.study'), false);
 });
 
 test('adjustments change real settings, restore delay, respect folder scope and handle cancellation', async t => {
@@ -122,7 +124,9 @@ test('adjustments change real settings, restore delay, respect folder scope and 
     assert.equal(mock.settingWrites.at(-1).target, mock.vscode.ConfigurationTarget.Global);
     await mock.commands.get('bloom.viewOperational')();
     assert.equal(section('bloom.legend').getChildren().find(row => row.label === 'Active view').description, 'Operational');
-    assert.deepEqual(require('../package.json').contributes.views.bloom.map(view => view.id), ['bloom.controls', 'bloom.tree']);
+    assert.deepEqual(require('../package.json').contributes.views.bloom.map(view => [view.id, view.name]), [
+        ['bloom.controls', 'Code Views'], ['bloom.study', 'Study Views'], ['bloom.tree', 'Quick Navigation']
+    ]);
     assert.ok(mock.commands.has('bloom.showSidebar'));
 });
 
@@ -215,7 +219,7 @@ test('guided reading ranks case-relevant portions and navigates to the selected 
 });
 
 
-test('all highlighting controls share one expanded section with category actions', t => {
+test('quick navigation groups highlighting controls and related categories', t => {
     mock.editor(mock.document('return;', 'dart'));
     const sidebar = registerSidebar(() => ({ mode: 'operational', categories: ['alert', 'logic', 'guards', 'mutation'] }));
     t.after(() => sidebar.dispose());
@@ -223,22 +227,36 @@ test('all highlighting controls share one expanded section with category actions
     const root = provider.getChildren();
     assert.deepEqual(root.map(row => row.label), ['Code Highlighting']);
     const rows = provider.getChildren(root[0]);
+    assert.deepEqual(rows.map(row => row.id), ['bloom.views', 'bloom.file', 'bloom.features', 'bloom.actions', 'bloom.adjustments']);
+    const views = provider.getChildren(rows.find(row => row.id === 'bloom.views'));
+    assert.deepEqual(views.map(row => row.label), ['Operational', 'Interfaces', 'Structural', 'Dangerous']);
+    const file = provider.getChildren(rows.find(row => row.id === 'bloom.file'));
+    assert.deepEqual(file.map(row => row.id), ['language', 'active-view', 'highlighting']);
+    const features = provider.getChildren(rows.find(row => row.id === 'bloom.features'));
+    const flow = features.find(row => row.id === 'feature-group.flow');
+    assert.ok(flow, 'Related feature groups should include flow and state');
+    assert.deepEqual(provider.getChildren(flow).map(row => row.id),
+        ['category.alert', 'category.logic', 'category.guards', 'category.functions', 'category.mutation']);
+    const allRows = (() => {
+        const flatten = element => provider.getChildren(element).flatMap(row => [row, ...flatten(row)]);
+        return flatten(root[0]);
+    })();
     for (const label of ['Operational', 'Interfaces', 'Structural', 'Dangerous', 'Toggle highlighting',
         'This language', 'Adjustments', 'Active view']) {
-        assert.ok(rows.some(row => row.label === label), label);
+        assert.ok(allRows.some(row => row.label === label), label);
     }
-    const adjustments = rows.find(row => row.id === 'bloom.adjustments');
+    const adjustments = allRows.find(row => row.id === 'bloom.adjustments');
     assert.equal(adjustments.collapsibleState, mock.vscode.TreeItemCollapsibleState.Collapsed);
     const adjustmentRows = provider.getChildren(adjustments);
     for (const label of ['Dimming', 'Instant switching', 'Strong danger focus', 'Framework cues']) {
         assert.ok(adjustmentRows.some(row => row.label === label), label);
     }
-    const category = rows.find(row => row.contextValue === 'guards');
+    const category = allRows.find(row => row.contextValue === 'guards');
     assert.deepEqual(provider.getChildren(category).filter(row => row.command).map(row => row.command.command),
         ['bloom.toggleCategory', 'bloom.chooseColor']);
 });
 
-test('language recipes and named profiles compose categories in the icon-guided sidebar', async t => {
+test('separate code and study views keep recipes, profiles and guided reading in the study panel', async t => {
     const { activate } = require('../out/extension');
     const workspaceValues = new Map();
     const userValues = new Map();
@@ -257,35 +275,49 @@ test('language recipes and named profiles compose categories in the icon-guided 
     activate(context);
     t.after(() => context.subscriptions.forEach(item => item.dispose()));
 
-    let receiveMessage;
-    const webview = {
-        options: {},
-        html: '',
-        cspSource: 'vscode-webview:',
-        onDidReceiveMessage: listener => { receiveMessage = listener; return { dispose() {} }; },
-        postMessage: async message => mock.messages.push(message)
+    const resolveView = viewId => {
+        let receiveMessage;
+        const messages = [];
+        const webview = {
+            options: {},
+            html: '',
+            cspSource: 'vscode-webview:',
+            onDidReceiveMessage: listener => { receiveMessage = listener; return { dispose() {} }; },
+            postMessage: async message => { messages.push(message); mock.messages.push(message); }
+        };
+        mock.providers.get(viewId).resolveWebviewView({ webview, onDidDispose: () => ({ dispose() {} }) });
+        return { webview, messages, receiveMessage };
     };
-    mock.providers.get('bloom.controls').resolveWebviewView({
-        webview,
-        onDidDispose: () => ({ dispose() {} })
-    });
-    assert.match(webview.html, /class="view-icon"/);
-    assert.match(webview.html, /Language recipes/);
-    assert.match(webview.html, /Guided reading/);
-    assert.match(webview.html, /data-command="bloom\.guideForCase"/);
-    assert.match(webview.html, /data-command="bloom\.toggleModelColorFocus"/);
-    assert.match(webview.html, /Experimental: temporarily recolors contributing categories/);
-    assert.match(webview.html, /data-command="bloom\.exportGuideFeedback"/);
-    assert.match(webview.html, /data-command="bloom\.createStudyProfile"/);
-    assert.match(webview.html, /<details id="adjustments-details">/);
-    assert.match(webview.html, /data-command="bloom\.chooseColorTheme"/);
-    assert.match(webview.html, /data-command="bloom\.saveColorTheme"/);
+    const code = resolveView('bloom.controls');
+    const study = resolveView('bloom.study');
+    assert.match(code.webview.html, /<body data-panel="code">/);
+    assert.match(code.webview.html, /body\[data-panel="code"\] \.study-panel, body\[data-panel="study"\] \.code-panel \{ display: none; \}/);
+    assert.match(code.webview.html, /class="view-button"/);
+    assert.match(code.webview.html, /<details id="adjustments-details" class="code-panel">/);
+    assert.match(code.webview.html, /data-command="bloom\.chooseColorTheme"/);
+    assert.match(code.webview.html, /data-command="bloom\.saveColorTheme"/);
+    assert.match(study.webview.html, /<body data-panel="study">/);
+    assert.match(study.webview.html, /<h2 id="study-heading">Study Views<\/h2>/);
+    assert.match(study.webview.html, /<h3 id="guided-reading-heading">Guided reading<\/h3>/);
+    assert.match(study.webview.html, /<details class="study-panel study-section" aria-labelledby="recipes-heading">/);
+    assert.match(study.webview.html, /<details class="study-panel study-section" aria-labelledby="profiles-heading">/);
+    assert.match(study.webview.html, /Choose a reading goal/);
+    assert.match(study.webview.html, /Experimental color focus/);
+    assert.match(study.webview.html, /Optional feedback/);
+    assert.match(study.webview.html, /Recipes are available for code files/);
+    assert.match(study.webview.html, /data-command="bloom\.guideForCase"/);
+    assert.match(study.webview.html, /data-command="bloom\.toggleModelColorFocus"/);
+    assert.match(study.webview.html, /heuristic reading aid, not syntax truth or validation/);
+    assert.doesNotMatch(study.webview.html, /Ranker mode:/);
+    assert.match(study.webview.html, /data-command="bloom\.exportGuideFeedback"/);
+    assert.match(study.webview.html, /Export saved ratings/);
+    assert.match(study.webview.html, /data-command="bloom\.createStudyProfile"/);
     assert.match(mock.messages.at(-1).state.recipes.map(recipe => recipe.name).join(' '), /Control flow/);
 
     mock.vscode.window.showInputBox = async () => 'Async flow';
     mock.vscode.window.showQuickPick = async (items, options) => options.canPickMany ?
         items.filter(item => ['guards', 'mutation'].includes(item.key)) : undefined;
-    await receiveMessage({ type: 'command', command: 'bloom.createStudyProfile' });
+    await study.receiveMessage({ type: 'command', command: 'bloom.createStudyProfile' });
 
     const [profile] = userValues.get('bloom.studyProfiles');
     assert.equal(profile.name, 'Async flow');
@@ -294,16 +326,19 @@ test('language recipes and named profiles compose categories in the icon-guided 
 
     mock.vscode.window.showQuickPick = async (items, options) => options.canPickMany ?
         items.filter(item => ['logic', 'guards'].includes(item.key)) : undefined;
-    await receiveMessage({ type: 'editProfile', id: profile.id });
+    await study.receiveMessage({ type: 'editProfile', id: profile.id });
     assert.deepEqual(userValues.get('bloom.studyProfiles')[0].categories, ['logic', 'guards']);
 
-    await receiveMessage({ type: 'applyRecipe', id: 'types' });
+    await study.receiveMessage({ type: 'applyRecipe', id: 'types' });
     assert.deepEqual(workspaceValues.get('bloom.activeStudy'), { kind: 'recipe', id: 'types' });
-    assert.equal(mock.providers.get('bloom.tree').getChildren().flatMap(item =>
-        mock.providers.get('bloom.tree').getChildren(item)).find(item => item.label === 'Active view').description, 'Study: Types and contracts');
+    assert.equal(code.messages.at(-1).state.activeStudyName, 'Types and contracts');
+    assert.equal(study.messages.at(-1).state.activeStudyName, 'Types and contracts');
+    const navigation = mock.providers.get('bloom.tree');
+    const flatten = element => navigation.getChildren(element).flatMap(item => [item, ...flatten(item)]);
+    assert.equal(flatten(navigation.getChildren()[0]).find(item => item.label === 'Active view').description, 'Study: Types and contracts');
 
     mock.vscode.window.showWarningMessage = async () => 'Delete';
-    await receiveMessage({ type: 'deleteProfile', id: profile.id });
+    await study.receiveMessage({ type: 'deleteProfile', id: profile.id });
     assert.deepEqual(userValues.get('bloom.studyProfiles'), []);
 });
 
@@ -382,11 +417,12 @@ test('guided reading navigates Markdown by structure and declines unstructured f
         onDidReceiveMessage: () => ({ dispose() {} }),
         postMessage: async message => mock.messages.push(message)
     };
-    mock.providers.get('bloom.controls').resolveWebviewView({
+    mock.providers.get('bloom.study').resolveWebviewView({
         webview,
         onDidDispose: () => ({ dispose() {} })
     });
-    assert.match(webview.html, /Guide me through this file/);
+    assert.match(webview.html, /<body data-panel="study">/);
+    assert.match(webview.html, /Choose a reading goal/);
     assert.equal(mock.messages.at(-1).state.supported, false);
     assert.equal(mock.messages.at(-1).state.textGuidanceSupported, true);
 

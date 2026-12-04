@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.1] - 2026-12-04
+### Added
+- Separate compact **Code Views**, **Study Views** and **Quick Navigation** panels in the Bloom Activity Bar.
+- Guided reading, language recipes and saved profiles in a dedicated Study Views panel.
+- Quick Navigation groups related categories into flow/state, APIs/types, program structure and review risks.
+
+### Improved
+- Code view selection uses a compact accessible list; study recipes and profiles are collapsed until needed.
+- Both panels stay synchronized with the active editor and current study.
+
+### Fixed
+- Regenerated the packaged store icon at its intended 512 × 512 dimensions.
+
 ## [0.16.4] - 2026-11-29
 ### Added
 - Local, case-guided target ranking that combines language/framework constructs with Bloom category cues and explains each recommendation.

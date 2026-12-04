@@ -4,13 +4,13 @@ In 0.13.1, **Interfaces** includes **Functions and calls**. Expand that category
 
 ## Sidebar controls
 
-Open the Bloom icon in the Activity Bar. Use the four buttons at the top to switch between Operational, Interfaces, Structural and Dangerous. Expand the collapsed **Adjustments** dropdown to reload definitions, enable or disable highlighting, change dimming and timing, tune framework or danger emphasis, and manage color themes. Expand **Categories and colors** under **Manual categories** to switch individual categories or choose their colors for the current language.
+Open the Bloom icon in the Activity Bar. **Code Views** has compact controls for Operational, Interfaces, Structural and Dangerous, plus collapsed adjustments and manual category controls. **Study Views** contains guided reading, language recipes and saved profiles. **Quick Navigation** is a native tree that groups related features and exposes category actions.
 
-Use **Language recipes** for focused starting combinations, or choose **Create profile** to save a named category combination. Apply, edit or delete saved profiles from the sidebar. See [Study profiles and language recipes](STUDY_PROFILES.md) for the full workflow and persistence details.
+Use **Language recipes** in **Study Views** for focused starting combinations, or choose **Create profile** to save a named category combination. Apply, edit or delete saved profiles from the same panel. See [Study profiles and language recipes](STUDY_PROFILES.md) for the full workflow and persistence details.
 
 ## Guided reading by case
 
-Select **Guide me through this file** and choose a task such as debugging surprising behavior, tracing a request, reviewing side effects or understanding a component. Bloom combines its local language/framework constructs with category matches to rank nearby code targets, marks the strongest match first, and explains the recognized clues before jumping to the selected lines. Analysis runs locally; no source code is sent to a model or service. This is a reading aid, not a complete semantic call graph, and unsupported or ambiguous constructs can still be missed.
+In **Study Views**, select **Choose a reading goal** and choose a task such as debugging surprising behavior, tracing a request, reviewing side effects or understanding a component. Bloom combines its local language/framework constructs with category matches to rank nearby code targets, marks the strongest match first, and explains the recognized clues before jumping to the selected lines. For prose, it uses headings, lists and matching terms. Analysis runs locally; no source code is sent to a model or service. This is a reading aid, not a complete semantic call graph, and unsupported or ambiguous constructs can still be missed.
 
 Choose **Dangerous** to focus on potentially risky operations such as process execution, deletion, dynamic evaluation and unsafe memory APIs. Turn **Strong danger focus** on under **Adjustments** for stronger emphasis and dimming. It defaults off. These are lexical review cues, not security findings: aliases and indirect calls may be missed, and legitimate calls may be highlighted.
 
@@ -22,7 +22,7 @@ Bloom is a reading aid for the code you edit. It emphasizes categories relevant 
 
 ## Choose a view for the task
 
-In version 0.10.1, click the Bloom icon icon in the Activity Bar to open **Code Views**. Click a view row to apply it, or use the toggle and definition reload rows. Open a supported code file to see the effect.
+Open **Code Views** from the Bloom Activity Bar container. Click a compact view row to apply it, or use the toggle and definition reload controls under **Adjustments**. Open a supported code file to see the effect.
 
 | Task | View | What to look for |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Expand **Adjustments** to choose a color theme or tune dimming and timing. **Blo
 
 Use **Save current colors** to give the current language palette a name. Saved themes are available in every workspace and can be applied to another language; deleting one does not remove colors already applied to languages. Choose **Bloom palette defaults** to restore the refined default palette for the current language. Individual category colors remain editable under **Manual categories**; choose **Theme default** to clear an individual override, or enter a custom hex color.
 
-For an experimental model-assisted visual cue, enable **Model color focus** in **Guided reading**, then choose a guided-reading goal and region. Bloom temporarily brightens category colors that contributed positively to that region's rank, and only inside that selected code range; turning the option off or editing the document clears the temporary overlay. It is off by default, does not alter saved theme colors or ordinary syntax highlighting, and the current heuristic-distilled ranker imitates its heuristic teacher rather than establishing relevance or correctness. This option is unavailable for prose guidance.
+Expand **Experimental color focus** in **Guided reading** to enable a visual cue that temporarily brightens category colors contributing to a recommended code region. It is off by default; turning it off or editing the document clears the overlay. It does not alter saved theme colors or ordinary syntax highlighting, and its heuristic ranking is not syntax truth or validation. This option is unavailable for prose guidance. After a guide, an optional rating saves derived signals locally; nothing is sent, and you can export saved ratings from **Optional feedback**.
 
 Click **Dimming** under **Adjustments** to choose No dimming (100%), Gentle (80%), Balanced (65%) or Strong (40%). Click **Timing** to toggle instant switching; click again to restore the previous delay. Changes apply through VS Code settings, using an existing folder override when present, otherwise workspace settings or user settings when no workspace is open.
 

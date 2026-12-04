@@ -2,7 +2,7 @@
   "name": "bloom-highlighter",
   "displayName": "Bloom Syntax Highlighter",
   "description": "Language-specific cognitive code views, category switches, colors and risky-operation review",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/the-keyst/bloom-highlighter.git"
@@ -21,6 +21,7 @@
   "activationEvents": [
     "onStartupFinished",
     "onView:bloom.controls",
+    "onView:bloom.study",
     "onView:bloom.tree",
     "onLanguage:dart",
     "onLanguage:typescript",
@@ -52,6 +53,11 @@
         {
           "id": "bloom.controls",
           "name": "Code Views",
+          "type": "webview"
+        },
+        {
+          "id": "bloom.study",
+          "name": "Study Views",
           "type": "webview"
         },
         {
@@ -140,7 +146,7 @@
       },
       {
         "command": "bloom.guideForCase",
-        "title": "Bloom: Guide Me Through This File"
+        "title": "Bloom: Choose a Reading Goal"
       },
       {
         "command": "bloom.toggleModelColorFocus",

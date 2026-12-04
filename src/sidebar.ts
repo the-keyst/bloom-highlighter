@@ -62,6 +62,16 @@ const viewButtons = [
     { id: 'structural', label: 'Structural', command: 'bloom.viewStructural', description: 'Declarations and scopes', icon: 'structure' as const },
     { id: 'dangerous', label: 'Dangerous', command: 'bloom.viewDangerous', description: 'Potentially risky operations', icon: 'danger' as const }
 ];
+const featureGroups: { id: string; label: string; description: string; categories: readonly OperationalKey[] }[] = [
+    { id: 'flow', label: 'Flow and state', description: 'Decisions, lifecycle, functions and changes',
+        categories: ['alert', 'logic', 'guards', 'functions', 'mutation'] },
+    { id: 'apis', label: 'APIs and types', description: 'Contracts, built-ins and inheritance',
+        categories: ['interface', 'native', 'prototype'] },
+    { id: 'structure', label: 'Program structure', description: 'Declarations, stable values and visibility',
+        categories: ['structural', 'anchor', 'internal'] },
+    { id: 'review', label: 'Review risks', description: 'Potentially risky operations',
+        categories: ['danger'] }
+];
 
 const sidebarCommands = new Set([
     'bloom.reloadDefinitions', 'bloom.toggle', 'bloom.toggleLanguage', 'bloom.adjustDimming',
@@ -86,9 +96,9 @@ const iconPaths: Record<StudyIcon | 'danger' | 'edit' | 'delete' | 'plus' | 'cat
 const svgIcon = (name: keyof typeof iconPaths): string =>
     `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${iconPaths[name]}"></path></svg>`;
 
-/** A compact webview panel with primary view buttons and grouped manual controls. */
+/** Registers compact Code Views and Study Views panels plus the native Quick Navigation tree. */
 export function registerSidebar(getState: () => SidebarState): vscode.Disposable & { refresh(): void } {
-    let currentView: vscode.WebviewView | undefined;
+    const currentViews = new Map<'code' | 'study', vscode.WebviewView>();
     const disposables: vscode.Disposable[] = [];
     const treeChanged = new vscode.EventEmitter<vscode.TreeItem | undefined | null | void>();
 
@@ -154,7 +164,8 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
     };
 
     const refresh = () => {
-        if (currentView) void currentView.webview.postMessage({ type: 'state', state: readState() });
+        const state = readState();
+        for (const view of currentViews.values()) void view.webview.postMessage({ type: 'state', state });
         treeChanged.fire();
     };
 
@@ -167,6 +178,10 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
         interface: 'def, interface, protocol', functions: 'run(), render()', mutation: 'set!, +=, setf',
         guards: 'if, try, return', danger: 'eval, delete-file, system'
     };
+    const categoryItem = (category: SidebarCategory) => makeTreeItem(`category.${category.key}`, category.label,
+        category.active ? 'Active' : category.enabled ? 'On' : 'Off', vscode.TreeItemCollapsibleState.Collapsed,
+        undefined, `${category.examples === 'Custom pattern' ? categoryExamples[category.key] ?? category.examples : category.examples} · ${category.color}`,
+        category.key);
     const treeProvider: vscode.TreeDataProvider<vscode.TreeItem> = {
         onDidChangeTreeData: treeChanged.event,
         getTreeItem: item => item,
@@ -174,20 +189,37 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             const state = readState();
             if (!element) return [makeTreeItem('bloom.highlighting', 'Code Highlighting', undefined, vscode.TreeItemCollapsibleState.Expanded)];
             if (element.id === 'bloom.highlighting') return [
-                ...viewButtons.map(view => makeTreeItem(`view.${view.id}`, view.label, view.description, vscode.TreeItemCollapsibleState.None,
-                    { command: view.command, title: view.label }, undefined, 'view')),
+                makeTreeItem('bloom.views', 'Code Views', undefined, vscode.TreeItemCollapsibleState.Expanded),
+                makeTreeItem('bloom.file', 'Current File', undefined, vscode.TreeItemCollapsibleState.Expanded),
+                makeTreeItem('bloom.features', 'Related Features', undefined, vscode.TreeItemCollapsibleState.Collapsed),
+                makeTreeItem('bloom.actions', 'Quick Actions', undefined, vscode.TreeItemCollapsibleState.Collapsed),
+                makeTreeItem('bloom.adjustments', 'Adjustments', undefined, vscode.TreeItemCollapsibleState.Collapsed),
+            ];
+            if (element.id === 'bloom.views') return viewButtons.map(view =>
+                makeTreeItem(`view.${view.id}`, view.label, view.description, vscode.TreeItemCollapsibleState.None,
+                    { command: view.command, title: view.label }, undefined, 'view'));
+            if (element.id === 'bloom.file') return [
                 makeTreeItem('language', state.language || 'Open a code file', state.languageDescription),
                 makeTreeItem('active-view', 'Active view', state.activeStudyName ? `Study: ${state.activeStudyName}` :
                     ({ operational: 'Operational', interfaces: 'Interfaces', structural: 'Structural', dangerous: 'Dangerous' } as Record<string, string>)[state.mode] ?? state.mode),
-                makeTreeItem('highlighting', 'Highlighting', state.paused ? 'Paused for large file' : state.enabled ? 'On' : 'Off'),
-                ...state.categories.map(category => makeTreeItem(`category.${category.key}`, category.label,
-                    category.active ? 'Active' : category.enabled ? 'On' : 'Off', vscode.TreeItemCollapsibleState.Collapsed,
-                    undefined, `${category.examples === 'Custom pattern' ? categoryExamples[category.key] ?? category.examples : category.examples} · ${category.color}`, category.key)),
+                makeTreeItem('highlighting', 'Highlighting', state.paused ? 'Paused for large file' : state.enabled ? 'On' : 'Off')
+            ];
+            if (element.id === 'bloom.features') return featureGroups
+                .filter(group => state.categories.some(category => group.categories.includes(category.key)))
+                .map(group => makeTreeItem(`feature-group.${group.id}`, group.label, group.description,
+                    vscode.TreeItemCollapsibleState.Collapsed));
+            if (element.id?.startsWith('feature-group.')) {
+                const group = featureGroups.find(item => `feature-group.${item.id}` === element.id);
+                return group ? group.categories
+                    .map(key => state.categories.find(category => category.key === key))
+                    .filter((category): category is SidebarCategory => category !== undefined)
+                    .map(categoryItem) : [];
+            }
+            if (element.id === 'bloom.actions') return [
                 makeTreeItem('action.bloom.toggle', 'Toggle highlighting', state.enabled ? 'On' : 'Off', vscode.TreeItemCollapsibleState.None,
                     { command: 'bloom.toggle', title: 'Toggle highlighting' }),
                 makeTreeItem('action.bloom.toggleLanguage', 'This language', state.languageEnabled ? 'On' : 'Off', vscode.TreeItemCollapsibleState.None,
-                    { command: 'bloom.toggleLanguage', title: 'This language' }),
-                makeTreeItem('bloom.adjustments', 'Adjustments', undefined, vscode.TreeItemCollapsibleState.Collapsed),
+                    { command: 'bloom.toggleLanguage', title: 'This language' })
             ];
             if (element.id === 'bloom.adjustments') return [
                 makeTreeItem('action.bloom.adjustDimming', 'Dimming', `${Math.round(state.dimOpacity * 100)}% opacity`, vscode.TreeItemCollapsibleState.None,
@@ -199,8 +231,9 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
                 makeTreeItem('action.bloom.toggleFrameworks', 'Framework cues', state.frameworks ? 'On' : 'Off', vscode.TreeItemCollapsibleState.None,
                     { command: 'bloom.toggleFrameworks', title: 'Framework cues' }),
             ];
-            if (element.id?.startsWith('category.')) {
-                const key = element.id.slice('category.'.length);
+            const categoryKey = element.id?.match(/^category\.([^.]+)$/)?.[1];
+            if (categoryKey) {
+                const key = categoryKey;
                 return [
                     makeTreeItem(`${element.id}.toggle`, `Toggle ${element.label}`, undefined, vscode.TreeItemCollapsibleState.None,
                         { command: 'bloom.toggleCategory', title: 'Toggle category', arguments: [state.language, key] }),
@@ -213,7 +246,7 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
     };
     const treeRegistration = vscode.window.registerTreeDataProvider('bloom.tree', treeProvider);
 
-    const html = (webview: vscode.Webview): string => {
+    const html = (webview: vscode.Webview, panel: 'code' | 'study'): string => {
         const nonce = [...Array(32)].map(() => Math.random().toString(36).slice(2)).join('').slice(0, 32);
         return `<!DOCTYPE html>
 <html lang="en">
@@ -224,27 +257,30 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
 <style>
     :root { color-scheme: light dark; }
     body { padding: 12px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+body[data-panel="code"] .study-panel, body[data-panel="study"] .code-panel { display: none; }
     h2 { margin: 0 0 10px; font-size: 1.05em; font-weight: 600; }
     p { margin: 0; }
     .description { color: var(--vscode-descriptionForeground); font-size: 0.92em; line-height: 1.4; }
-    .view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.view-grid { display: grid; grid-template-columns: 1fr; gap: 3px; }
     button { color: var(--vscode-button-foreground); background: var(--vscode-button-secondaryBackground); border: 1px solid var(--vscode-panel-border, transparent); border-radius: 4px; font: inherit; cursor: pointer; }
     button:hover { background: var(--vscode-button-secondaryHoverBackground); }
     button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
     button:disabled { opacity: 0.55; cursor: default; }
-    .view-button { min-height: 60px; padding: 8px 9px; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 8px; text-align: left; }
+    .view-button { min-height: 34px; padding: 5px 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 7px; text-align: left; }
     .view-button[aria-pressed="true"] { color: var(--vscode-button-foreground); background: var(--vscode-button-background); border-color: var(--vscode-focusBorder); }
     .view-name { display: block; font-weight: 600; }
-    .view-description { display: block; margin-top: 3px; color: var(--vscode-descriptionForeground); font-size: 0.84em; line-height: 1.25; }
+    .view-description { display: none; }
     .view-button[aria-pressed="true"] .view-description { color: var(--vscode-button-foreground); opacity: 0.85; }
     .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
     .view-icon { display: grid; place-items: center; color: var(--vscode-textLink-foreground); }
     .view-button[aria-pressed="true"] .view-icon { color: var(--vscode-button-foreground); }
-    .study-section { margin-top: 14px; }
+    .study-section { margin-top: 10px; }
     .study-section h3 { margin: 0 0 6px; font-size: 0.96em; font-weight: 600; }
+    .study-subsection { margin-top: 10px; }
+    .study-subsection h3 { margin: 0 0 6px; font-size: 0.96em; font-weight: 600; }
     .study-help { margin: 0 0 7px; color: var(--vscode-descriptionForeground); font-size: 0.86em; line-height: 1.35; }
     .study-list { display: grid; gap: 6px; }
-    .recipe-card, .profile-card { width: 100%; padding: 7px 8px; display: flex; align-items: center; gap: 8px; text-align: left; }
+    .recipe-card, .profile-card { width: 100%; padding: 5px 7px; display: flex; align-items: center; gap: 7px; text-align: left; }
     .profile-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
     .profile-row .profile-card { min-width: 0; }
     .recipe-card[aria-pressed="true"], .profile-card[aria-pressed="true"] { border-color: var(--vscode-focusBorder); background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
@@ -257,6 +293,9 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
     .icon-button .icon { width: 16px; height: 16px; }
     .create-profile { width: 100%; min-height: 34px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 7px; }
     .study-empty { color: var(--vscode-descriptionForeground); font-size: 0.86em; }
+    .optional-details { margin-top: 9px; }
+    .optional-details summary { font-size: 0.9em; font-weight: 500; }
+    .optional-content { display: grid; gap: 7px; margin-top: 7px; }
     hr { height: 1px; margin: 16px 0; border: 0; background: var(--vscode-panel-border, var(--vscode-widget-border)); }
     .status { margin-top: 12px; padding: 8px 10px; border-radius: 4px; background: var(--vscode-textBlockQuote-background); }
     .status strong { display: block; margin-bottom: 2px; font-size: 0.95em; }
@@ -292,36 +331,49 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
     .empty { margin-top: 8px; color: var(--vscode-descriptionForeground); }
 </style>
 </head>
-<body>
-    <section aria-labelledby="views-heading">
+<body data-panel="${panel}">
+    <section class="code-panel" aria-labelledby="views-heading">
         <h2 id="views-heading">Highlight view</h2>
         <div class="view-grid">
-            ${viewButtons.map(button => `<button class="view-button" type="button" data-view="${button.id}" data-command="${button.command}" aria-pressed="false"><span class="view-icon">${svgIcon(button.icon)}</span><span><span class="view-name">${button.label}</span><span class="view-description">${button.description}</span></span></button>`).join('')}
+            ${viewButtons.map(button => `<button class="view-button" type="button" data-view="${button.id}" data-command="${button.command}" title="${button.description}" aria-label="${button.label}: ${button.description}" aria-pressed="false"><span class="view-icon">${svgIcon(button.icon)}</span><span><span class="view-name">${button.label}</span><span class="view-description">${button.description}</span></span></button>`).join('')}
         </div>
         <div class="status" role="status" aria-live="polite"><strong id="language"></strong><span id="language-description" class="description"></span><p id="highlight-status" class="description"></p></div>
     </section>
-    <section class="study-section" aria-labelledby="recipes-heading">
-        <h3 id="recipes-heading">Language recipes</h3>
+    <section class="study-panel" aria-labelledby="study-heading">
+        <h2 id="study-heading">Study Views</h2>
+        <section class="study-subsection" aria-labelledby="guided-reading-heading">
+            <h3 id="guided-reading-heading">Guided reading</h3>
+            <p id="guide-help" class="study-help">Choose a reading goal to find useful code or text passages.</p>
+            <button id="guide-this-file" class="create-profile" type="button" data-command="bloom.guideForCase" disabled>${svgIcon('flow')}<span>Choose a reading goal</span></button>
+            <details class="optional-details">
+                <summary>Experimental color focus</summary>
+                <div class="optional-content">
+                    <p id="model-focus-description" class="study-help">Temporarily brightens category colors that contributed to a recommended code region. This is a heuristic reading aid, not syntax truth or validation.</p>
+                    <button id="model-color-focus" class="setting" type="button" data-command="bloom.toggleModelColorFocus" aria-pressed="false" disabled><span class="setting-copy"><span class="setting-title">Highlight contributing colors</span><span class="setting-description">Off</span></span><span id="model-color-focus-state" class="setting-state">Off</span></button>
+                </div>
+            </details>
+            <details class="optional-details">
+                <summary>Optional feedback</summary>
+                <div class="optional-content">
+                    <p class="study-help">After a guide, you can rate a suggestion. Ratings save derived signals locally; nothing is sent. Export them only when you choose.</p>
+                    <button id="export-guide-feedback" class="create-profile" type="button" data-command="bloom.exportGuideFeedback"><span>Export saved ratings…</span></button>
+                </div>
+            </details>
+        </section>
+    </section>
+    <details class="study-panel study-section" aria-labelledby="recipes-heading">
+        <summary id="recipes-heading">Language recipes</summary>
         <p id="recipe-help" class="study-help">Choose a focused starting point for the current language.</p>
         <div id="recipe-list" class="study-list"></div>
-    </section>
-    <section class="study-section" aria-labelledby="profiles-heading">
-        <h3 id="profiles-heading">Study profiles</h3>
+    </details>
+    <details class="study-panel study-section" aria-labelledby="profiles-heading">
+        <summary id="profiles-heading">Study profiles</summary>
         <p class="study-help">Combine categories, then save the mix by name.</p>
         <button id="create-profile" class="create-profile" type="button" data-command="bloom.createStudyProfile" disabled>${svgIcon('plus')}<span>Create profile</span></button>
         <div id="profile-list" class="study-list"></div>
-    </section>
-    <section class="study-section" aria-labelledby="guided-reading-heading">
-        <h3 id="guided-reading-heading">Guided reading</h3>
-        <p class="study-help">Find useful portions in code or prose. Prose guidance uses headings, lists, and matching terms.</p>
-        <button id="guide-this-file" class="create-profile" type="button" data-command="bloom.guideForCase" disabled>${svgIcon('flow')}<span>Guide me through this file</span></button>
-        <p id="model-focus-description" class="study-help">Experimental: temporarily recolor contributing categories inside a selected code region. No model focus is applied by default.</p>
-        <button id="model-color-focus" class="setting" type="button" data-command="bloom.toggleModelColorFocus" aria-pressed="false" disabled><span class="setting-copy"><span class="setting-title">Model color focus</span><span class="setting-description">Off</span></span><span id="model-color-focus-state" class="setting-state">Off</span></button>
-        <p class="study-help">Optional ratings stay local; Bloom saves no source text or file paths.</p>
-        <button id="export-guide-feedback" class="create-profile" type="button" data-command="bloom.exportGuideFeedback"><span>Export guided-reading feedback</span></button>
-    </section>
-    <hr>
-    <details id="adjustments-details">
+    </details>
+    <hr class="code-panel">
+    <details id="adjustments-details" class="code-panel">
         <summary id="adjustments-heading">Adjustments</summary>
         <div class="adjustments-content">
         <section class="theme-section" aria-labelledby="themes-heading">
@@ -345,8 +397,8 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
         </div>
         </div>
     </details>
-    <hr>
-    <section aria-labelledby="categories-heading">
+    <hr class="code-panel">
+    <section class="code-panel" aria-labelledby="categories-heading">
         <h2 id="categories-heading">Manual categories</h2>
         <p class="description">Change category switches and colors for this language.</p>
         <details id="category-details">
@@ -419,21 +471,22 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             modelFocus.setAttribute('aria-pressed', String(state.modelColorFocusEnabled));
             modelFocus.title = !state.modelColorFocusAvailable ? 'No target-ranking model is loaded' :
                 state.supported ? 'Toggle experimental focus after choosing a guided-reading code region' :
-                    'Open a supported code file to use model color focus';
+                    'Open a supported code file to use experimental color focus';
             const modelFocusState = byId('model-color-focus-state');
             modelFocusState.textContent = !state.modelColorFocusEnabled ? 'Off' :
                 state.modelColorFocusActive ? 'On · applied' : 'On · next guide';
             modelFocus.querySelector('.setting-description').textContent = modelFocusState.textContent;
             byId('model-focus-description').textContent = state.modelColorFocusAvailable ?
-                'Experimental: temporarily recolors contributing categories inside the selected code region. Ranker mode: ' +
-                    (state.modelColorFocusTrainingMode || 'unknown') + '; this is not syntax truth or validation.' :
-                'Experimental model focus is unavailable because no target-ranking model is loaded.';
+                'Temporarily brightens category colors that contributed to a recommended code region. This is a heuristic reading aid, not syntax truth or validation.' :
+                'Unavailable because no target-ranking model is loaded.';
             byId('active-color-theme').textContent = state.supported ? 'Current: ' + state.activeColorThemeName : 'Open a supported code file to choose a theme.';
             ['language-toggle', 'highlight-toggle', 'danger-setting'].forEach(id => { byId(id).disabled = !state.supported; });
             ['choose-color-theme', 'save-color-theme'].forEach(id => { byId(id).disabled = !state.supported; });
             byId('guide-this-file').disabled = !state.supported && !state.textGuidanceSupported;
-            byId('guide-this-file').querySelector('span:last-child').textContent =
-                state.textGuidanceSupported && !state.supported ? 'Guide me through this text' : 'Guide me through this file';
+            byId('guide-help').textContent = state.supported ?
+                'Choose a goal to find useful code passages. For prose, Bloom uses headings, lists, and matching terms.' :
+                state.textGuidanceSupported ? 'Choose a goal to find useful passages in this text.' :
+                    'Open a supported code, Markdown, or plain-text file to get started.';
             byId('create-profile').disabled = !state.supported;
             byId('create-profile').title = state.supported ? 'Create a reusable combination of highlight categories' :
                 'Open a supported code file to create a study profile';
@@ -445,7 +498,9 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             if (!state.recipes.length) {
                 const empty = document.createElement('span');
                 empty.className = 'study-empty';
-                empty.textContent = state.supported ? 'No recipes available for this language.' : 'Recipes unavailable';
+                empty.textContent = state.supported ? 'No recipes for this language.' :
+                    state.textGuidanceSupported ? 'Recipes are available for code files.' :
+                        'Open a supported code file to browse recipes.';
                 recipeList.append(empty);
             }
             for (const recipe of state.recipes) {
@@ -614,11 +669,12 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
 </html>`;
     };
 
-    const registration = vscode.window.registerWebviewViewProvider('bloom.controls', {
+    const registerPanel = (viewId: string, panel: 'code' | 'study') =>
+        vscode.window.registerWebviewViewProvider(viewId, {
         resolveWebviewView(view) {
-            currentView = view;
+            currentViews.set(panel, view);
             view.webview.options = { enableScripts: true };
-            view.webview.html = html(view.webview);
+            view.webview.html = html(view.webview, panel);
             const listener = view.webview.onDidReceiveMessage(async (message: {
                 type?: string; command?: string; language?: string; key?: OperationalKey; id?: string
             }) => {
@@ -646,18 +702,22 @@ export function registerSidebar(getState: () => SidebarState): vscode.Disposable
             const disposeListener = view.onDidDispose(() => {
                 listener.dispose();
                 disposeListener.dispose();
-                if (currentView === view) currentView = undefined;
+                if (currentViews.get(panel) === view) currentViews.delete(panel);
             });
             disposables.push(listener, disposeListener);
             refresh();
         }
     }, { webviewOptions: { retainContextWhenHidden: true } });
+    const registrations = [
+        registerPanel('bloom.controls', 'code'),
+        registerPanel('bloom.study', 'study')
+    ];
 
     return {
         refresh,
         dispose: () => {
-            currentView = undefined;
-            registration.dispose();
+            currentViews.clear();
+            for (const registration of registrations) registration.dispose();
             treeRegistration.dispose();
             treeChanged.dispose();
             for (const disposable of disposables.splice(0)) disposable.dispose();

@@ -260,10 +260,13 @@ test('extension activates Dart, repaints both editors, reacts to settings and di
     t.after(() => context.subscriptions.forEach(subscription => subscription.dispose()));
     activate(context);
     const provider = mock.providers.get('bloom.tree');
-    const controls = provider.getChildren(provider.getChildren()[0]);
+    const root = provider.getChildren()[0];
+    const viewGroup = provider.getChildren(root).find(item => item.id === 'bloom.views');
+    const controls = provider.getChildren(viewGroup);
     assert.deepEqual(controls.slice(0, 3).map(item => item.command.command),
         ['bloom.viewOperational', 'bloom.viewInterfaces', 'bloom.viewStructural']);
-    assert.ok(controls.filter(item => item.command).every(item => mock.commands.has(item.command.command)));
+    const flatten = element => provider.getChildren(element).flatMap(item => [item, ...flatten(item)]);
+    assert.ok(flatten(root).filter(item => item.command).every(item => mock.commands.has(item.command.command)));
     await until(() => textRanges(first, defaultColorTheme.colors.guards).includes('return'));
     assert.deepEqual(textRanges(first, defaultColorTheme.colors.guards), ['return']);
     doc.edit('throw new Error();');
@@ -280,6 +283,7 @@ test('extension activates Dart, repaints both editors, reacts to settings and di
     mock.events.change({ document: doc });
     context.subscriptions.forEach(subscription => subscription.dispose());
     assert.equal(mock.providers.has('bloom.controls'), false);
+    assert.equal(mock.providers.has('bloom.study'), false);
     const writes = first.writes + second.writes;
     await delay(75);
     assert.equal(first.writes + second.writes, writes);
