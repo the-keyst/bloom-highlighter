@@ -298,10 +298,11 @@ test('separate code and study views keep recipes, profiles and guided reading in
     assert.match(code.webview.html, /data-command="bloom\.saveColorTheme"/);
     assert.match(study.webview.html, /<body data-panel="study">/);
     assert.match(study.webview.html, /<h2 id="study-heading">Study Views<\/h2>/);
-    assert.match(study.webview.html, /<h3 id="guided-reading-heading">Guided reading<\/h3>/);
+    assert.match(study.webview.html, /<h3 id="ai-findings-heading">AI findings<\/h3>/);
     assert.match(study.webview.html, /<details class="study-panel study-section" aria-labelledby="recipes-heading">/);
     assert.match(study.webview.html, /<details class="study-panel study-section" aria-labelledby="profiles-heading">/);
-    assert.match(study.webview.html, /Choose a reading goal/);
+    assert.match(study.webview.html, /Find useful code/);
+    assert.match(study.webview.html, /built-in ranking engine surfaces specific code regions/);
     assert.match(study.webview.html, /Experimental color focus/);
     assert.match(study.webview.html, /Optional feedback/);
     assert.match(study.webview.html, /Recipes are available for code files/);

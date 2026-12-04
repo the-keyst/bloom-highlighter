@@ -341,10 +341,10 @@ body[data-panel="code"] .study-panel, body[data-panel="study"] .code-panel { dis
     </section>
     <section class="study-panel" aria-labelledby="study-heading">
         <h2 id="study-heading">Study Views</h2>
-        <section class="study-subsection" aria-labelledby="guided-reading-heading">
-            <h3 id="guided-reading-heading">Guided reading</h3>
-            <p id="guide-help" class="study-help">Choose a reading goal to find useful code or text passages.</p>
-            <button id="guide-this-file" class="create-profile" type="button" data-command="bloom.guideForCase" disabled>${svgIcon('flow')}<span>Choose a reading goal</span></button>
+        <section class="study-subsection" aria-labelledby="ai-findings-heading">
+            <h3 id="ai-findings-heading">AI findings</h3>
+            <p id="guide-help" class="study-help">Bloom's built-in ranking engine surfaces specific code regions and explains the strongest syntax clues. Choose a reading goal to focus findings.</p>
+            <button id="guide-this-file" class="create-profile" type="button" data-command="bloom.guideForCase" disabled>${svgIcon('flow')}<span>Find useful code</span></button>
             <details class="optional-details">
                 <summary>Experimental color focus</summary>
                 <div class="optional-content">
@@ -484,9 +484,11 @@ body[data-panel="code"] .study-panel, body[data-panel="study"] .code-panel { dis
             ['choose-color-theme', 'save-color-theme'].forEach(id => { byId(id).disabled = !state.supported; });
             byId('guide-this-file').disabled = !state.supported && !state.textGuidanceSupported;
             byId('guide-help').textContent = state.supported ?
-                'Choose a goal to find useful code passages. For prose, Bloom uses headings, lists, and matching terms.' :
+                'Bloom\\'s built-in ranking engine surfaces specific code regions and explains the strongest syntax clues. Choose a reading goal to focus findings.' :
                 state.textGuidanceSupported ? 'Choose a goal to find useful passages in this text.' :
                     'Open a supported code, Markdown, or plain-text file to get started.';
+            byId('guide-this-file').querySelector('span').textContent = state.supported ? 'Find useful code' :
+                state.textGuidanceSupported ? 'Find useful passages' : 'Find useful code';
             byId('create-profile').disabled = !state.supported;
             byId('create-profile').title = state.supported ? 'Create a reusable combination of highlight categories' :
                 'Open a supported code file to create a study profile';
